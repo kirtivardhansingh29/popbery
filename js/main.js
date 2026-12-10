@@ -3,75 +3,34 @@
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- marquee content ---------- */
-  var chunk = "<span>POPBERY</span><span class='alt'>✦</span><span>SWEET</span><span class='alt'>✦</span><span>BOLD</span><span class='alt'>✦</span><span>FLAT &amp; LOUD</span><span class='alt'>✦</span><span>POP! GOES THE BERRY</span><span class='alt'>✦</span>";
-  document.getElementById("marqueeTrack").innerHTML = chunk + chunk + chunk + chunk;
+  /* Agency-neutral words (v27): Popbery is a marketing agency, so the
+     marquee names services, not berry products. No invented claims. */
+  var chunk = "<span>POPBERY</span><span class='alt'>✦</span><span>BRANDING</span><span class='alt'>✦</span><span>SOCIAL</span><span class='alt'>✦</span><span>CAMPAIGNS</span><span class='alt'>✦</span><span>CONTENT</span><span class='alt'>✦</span>";
+  var marqueeTrack = document.getElementById("marqueeTrack");
+  if (marqueeTrack) marqueeTrack.innerHTML = chunk + chunk + chunk + chunk;
 
-  /* ---------- headline letter wave (hover / tap) ----------
-     Pointer over a letter lifts + tilts it on its .ltr-pop layer and
-     ripples a smaller lift to its neighbours, staggered by distance
-     (transition-delay). Transitions retarget smoothly mid-flight, so
-     sweeping across the word never jumps; leaving (or a tap ending)
-     eases every letter back to rest the same way. Decorative only —
-     letters stay aria-hidden under the h1 label, nothing is focusable,
-     and reduced motion gets no listeners at all. */
-  (function(){
-    if (reduceMotion) return;
-    var mega = document.getElementById("megaHeadline");
-    if (!mega) return;
-    var letters = mega.querySelectorAll(".ltr");
-    var pops = mega.querySelectorAll(".ltr-pop");
-    if (!letters.length || letters.length !== pops.length) return;
-    var centre = -1, tapTimer = null;
-    function applyWave(c){
-      centre = c;
-      for (var j = 0; j < pops.length; j++){
-        var d = Math.abs(j - c);
-        var side = j < c ? -1 : 1;
-        pops[j].style.transitionDelay = (d * 45) + "ms";
-        /* lifts stay small enough that a cresting letter never reaches
-           the eyebrow pill above the headline */
-        if (d === 0)      pops[j].style.transform = "translateY(-.048em) rotate(-2.6deg) scale(1.022)";
-        else if (d === 1) pops[j].style.transform = "translateY(-.026em) rotate(" + (side * 1.5) + "deg) scale(1.012)";
-        else if (d === 2) pops[j].style.transform = "translateY(-.011em) rotate(" + (side * 0.7) + "deg)";
-        else              pops[j].style.transform = "";
-      }
-    }
-    function clearWave(){
-      for (var j = 0; j < pops.length; j++){
-        var d = centre < 0 ? 0 : Math.abs(j - centre);
-        pops[j].style.transitionDelay = (d * 45) + "ms";
-        pops[j].style.transform = "";
-      }
-      centre = -1;
-    }
-    for (var i = 0; i < letters.length; i++){
-      (function(idx){
-        letters[idx].addEventListener("pointerenter", function(e){
-          if (e.pointerType === "touch") return; /* tap handled below */
-          if (tapTimer){ clearTimeout(tapTimer); tapTimer = null; }
-          applyWave(idx);
-        });
-        letters[idx].addEventListener("pointerdown", function(e){
-          if (e.pointerType !== "touch") return;
-          applyWave(idx);
-          if (tapTimer) clearTimeout(tapTimer);
-          /* let the wave crest, then settle back on its own */
-          tapTimer = setTimeout(function(){ tapTimer = null; clearWave(); }, 680);
-        });
-      })(i);
-    }
-    mega.addEventListener("pointerleave", function(e){
-      if (e.pointerType === "touch") return;
-      clearWave();
-    });
-    mega.addEventListener("pointercancel", clearWave);
-    window.addEventListener("blur", clearWave);
-  })();
+  /* ---------- headline (v25) ----------
+     The headline is plain text now (<h1 id="megaHeadline">POPBERY</h1>,
+     no per-letter spans). The v24 letter machinery — staggered
+     entrance, infinite idle wave, pointer lift/tilt on individual
+     letters — is DELETED, not disabled: Flying Papers' headline
+     never dances per-letter, and neither does this one. */
 
-  /* ---------- hero scroll zoom ----------
-     rAF lerp loop: the rendered progress glides toward the scroll
-     position, so the zoom is buttery with no jank. Ease-out mapping
-     means the FIRST scroll already moves the headline visibly. */
+  /* ---------- hero scroll zoom (v25: ScrollTrigger) ----------
+     The scroll-zoom is a scrubbed ScrollTrigger on the SAME persistent
+     #megaHeadline element from load (plain text, no per-letter spans):
+     trigger '.hero-scroll', start 'top top', end '+=150%', pin true,
+     scrub 0.5. Scrub means scrolling back REVERSES the zoom — that
+     is the re-scroll behaviour; there are no one-way animations.
+     Headline scales to ~3x desktop (2.6x mobile) so it CROPS past the
+     viewport (overflow hidden on .hero clips it, by design — v24
+     capped at 1.6x and never clipped). The mascot (#stage) slides
+     down/out and fades; the hero background sweeps lavender #CDC2FF
+     -> pink #FF0A6B. Reduced motion: no scroll-zoom at all, the hero
+     rests at natural size.
+     If ScrollTrigger is missing (vendored file failed to load), the
+     old hand-rolled rAF loop runs instead — see initLegacyScroll()
+     below. That is the ONLY place the rAF loop lives. */
   var heroScroll = document.querySelector(".hero-scroll");
   var hero = document.getElementById("hero");
   var stage = document.getElementById("stage");
@@ -80,101 +39,251 @@
   var lav = [205,194,255], pink = [255,10,107];
   var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   if (dark){ lav = [74,61,143]; }
-
-  function heroProgress(rect){
-    var total = heroScroll.offsetHeight - window.innerHeight;
-    return total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
-  }
-  function bigWordProgress(rect){
-    var vh = window.innerHeight;
-    return Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
-  }
-  var heroEased = 0; /* shared with the particle layer for scroll depth */
+  var heroEased = 0; /* scroll progress 0..1, shared with the particle layer */
+  var currentFade = 1; /* --fade value the hero currently carries */
   var lastBg = "";
-  var heroVars = {};
-  function setHeroVar(name, value){
-    if (heroVars[name] === value) return;
-    heroVars[name] = value;
-    hero.style.setProperty(name, value);
-  }
-  function renderHero(p){
-    /* ease-out: p=0.1 already gives ~21% of the zoom — felt immediately,
-       then it settles into the cap instead of running away. Reduced
-       motion gets a truly still hero: no zoom, drift, fade or colour
-       sweep tied to scroll. */
-    var eased = reduceMotion ? 0 : 1 - Math.pow(1 - p, 2.2);
-    heroEased = eased;
-    setHeroVar("--scroll-p", eased.toFixed(3));
-    /* caps: 1.6x desktop / 1.45x mobile */
-    var maxZoom = window.innerWidth <= 640 ? 1.45 : 1.6;
-    setHeroVar("--zoom", (1 + eased * (maxZoom - 1)).toFixed(3));
-    setHeroVar("--mascot-y", (eased * 58).toFixed(2) + "vh");
-    setHeroVar("--mascot-scale", (1 - eased * 0.24).toFixed(3));
-    setHeroVar("--mascot-rot", (eased * -7).toFixed(2) + "deg");
-    setHeroVar("--head-y", (eased * 3.5).toFixed(2) + "vh");
-    setHeroVar("--fade", Math.max(0, 1 - eased * 1.6).toFixed(3));
-    /* background takes a smootherstep of the same progress, so the
-       lavender -> pink handoff eases in and out at both ends instead
-       of changing fastest on the first scroll tick; the end colour is
-       the same pink the marquee/meet bands continue from */
-    var bgP = eased * eased * (3 - 2 * eased);
+  /* background: smootherstep of scroll progress, lavender -> pink.
+     Guard: while the intro is running (html.intro-running) the intro
+     timeline owns hero.style.background — repainting here would fight
+     it and flicker one frame. Scroll progress resumes owning the
+     background once the intro settles (intro-done). */
+  function paintHeroBg(p){
+    if (!hero) return;
+    if (document.documentElement.classList.contains("intro-running")) return;
+    var bgP = p * p * (3 - 2 * p);
     var bg = "rgb(" +
       Math.round(lav[0] + (pink[0]-lav[0]) * bgP) + "," +
       Math.round(lav[1] + (pink[1]-lav[1]) * bgP) + "," +
       Math.round(lav[2] + (pink[2]-lav[2]) * bgP) + ")";
     if (bg !== lastBg){ lastBg = bg; hero.style.background = bg; }
   }
-  var lastWordScale = -1;
-  function renderBigWord(p){
-    /* reduced motion: the word rests at natural size, no scroll growth */
-    var eased = 1 - Math.pow(1 - p, 2);
-    var scale = reduceMotion ? 1 : 0.55 + eased * 0.75;
-    if (Math.abs(scale - lastWordScale) < 0.0005) return;
-    lastWordScale = scale;
-    bigWordText.style.transform = "scale(" + scale.toFixed(3) + ")";
-  }
-  /* One damped rAF loop drives both scroll-linked motions. Damping is
-     time-based (tau ~95ms, the old 0.16/frame at 60Hz) so the glide
-     feels identical at 60Hz and 120Hz, and the loop keeps running
-     until BOTH the hero zoom and the big word have settled — the word
-     no longer steps once per scroll event. Rects are read before any
-     style writes, so a frame never forces a synchronous layout. */
-  var heroCur = heroProgress(heroScroll.getBoundingClientRect());
-  var wordCur = bigWordProgress(bigword.getBoundingClientRect());
-  var heroRaf = null, heroLastTs = 0;
-  function heroLoop(ts){
-    var dt = heroLastTs ? Math.min(50, ts - heroLastTs) : 16.7;
-    heroLastTs = ts;
-    var heroTarget = heroProgress(heroScroll.getBoundingClientRect());
-    var wordTarget = bigWordProgress(bigword.getBoundingClientRect());
-    var alpha = reduceMotion ? 1 : 1 - Math.exp(-dt / 95);
-    heroCur += (heroTarget - heroCur) * alpha;
-    wordCur += (wordTarget - wordCur) * alpha;
-    if (Math.abs(heroTarget - heroCur) < 0.0004) heroCur = heroTarget;
-    if (Math.abs(wordTarget - wordCur) < 0.0004) wordCur = wordTarget;
-    renderHero(heroCur);
-    renderBigWord(wordCur);
-    if (heroCur !== heroTarget || wordCur !== wordTarget){
-      heroRaf = requestAnimationFrame(heroLoop);
-    } else {
-      heroRaf = null; heroLastTs = 0;
-    }
-  }
-  function onScroll(){
-    if (!heroRaf) heroRaf = requestAnimationFrame(heroLoop);
-  }
-  window.addEventListener("scroll", onScroll, { passive:true });
-  window.addEventListener("resize", onScroll);
   /* scheme flip mid-visit: re-derive the lavender end and repaint */
   var schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
   function onScheme(){
     lav = schemeMq.matches ? [74,61,143] : [205,194,255];
     lastBg = "";
-    renderHero(heroCur);
+    paintHeroBg(heroEased);
   }
   if (schemeMq.addEventListener) schemeMq.addEventListener("change", onScheme);
-  renderHero(heroCur);
-  renderBigWord(wordCur);
+
+  /* ---------- particle intro gate ----------
+     The particle canvases stay at opacity 0 until the intro settles:
+     intro.js fires 'popbery:intro-settled' on document, then they
+     fade in over 1.2s. Backstops so the hero is never left bare: if
+     the event never fires within 6s of load, fade in anyway; if
+     intro.js is absent entirely (no window.__popberyV25 by window
+     load), show them immediately. Reduced motion runs no intro, so
+     the gate opens at once. The bg canvas opacity is gate x --fade:
+     the inline opacity below replaces the CSS opacity:var(--fade,1)
+     rule, so the scroll-linked fade is re-applied here from
+     currentFade (kept in step with --fade by both scroll paths). */
+  var particleBgEl = document.getElementById("particleBg");
+  var particleFgEl = document.getElementById("particleFg");
+  var particleGate = 0;
+  function syncParticleOpacity(){
+    if (particleBgEl) particleBgEl.style.opacity = (particleGate * currentFade).toFixed(3);
+    if (particleFgEl) particleFgEl.style.opacity = particleGate.toFixed(3);
+  }
+  var particleGateOpened = false;
+  var particleGateTween = null;
+  function openParticleGate(){
+    if (particleGateOpened) return;
+    particleGateOpened = true;
+    if (window.gsap){
+      var gateObj = { v: 0 };
+      particleGateTween = window.gsap.to(gateObj, { v: 1, duration: 1.2, ease: "power1.out",
+        onUpdate: function(){ particleGate = gateObj.v; syncParticleOpacity(); },
+        onComplete: function(){ particleGate = 1; syncParticleOpacity(); } });
+    } else {
+      particleGate = 1;
+      syncParticleOpacity();
+    }
+  }
+  document.addEventListener("popbery:intro-settled", openParticleGate);
+  /* Replay / re-scroll: the intro runs again, so the particles hide
+     again for its duration and fade back in on the next settle. */
+  document.addEventListener("popbery:intro-started", function(){
+    if (particleGateTween && particleGateTween.kill) particleGateTween.kill();
+    particleGateTween = null;
+    particleGateOpened = false;
+    particleGate = 0;
+    syncParticleOpacity();
+  });
+  /* 6s backstop: skipped if an intro (re)play is running at that
+     moment, so it can never open the gate mid-replay. */
+  setTimeout(function(){
+    if (!document.documentElement.classList.contains("intro-running")) openParticleGate();
+  }, 6000);
+  window.addEventListener("load", function(){
+    if (!window.__popberyV25) openParticleGate();
+  });
+  if (reduceMotion) openParticleGate();
+  syncParticleOpacity();
+
+  /* ---------- scroll driver: ScrollTrigger, legacy rAF fallback ---------- */
+  var hasScrollTrigger = !!(window.gsap && window.ScrollTrigger);
+  if (hasScrollTrigger){
+    try { window.gsap.registerPlugin(window.ScrollTrigger); }
+    catch (e){ hasScrollTrigger = false; }
+  }
+  if (!heroScroll || !hero){
+    console.error("[popbery v25] Hero scroll stage missing — scroll-zoom disabled.");
+  } else if (!hasScrollTrigger){
+    console.error("[popbery v25] ScrollTrigger is missing — falling back to the legacy rAF scroll loop.");
+    initLegacyScroll();
+  } else if (reduceMotion){
+    paintHeroBg(0); /* still hero, no zoom, no colour sweep */
+  } else {
+    var zoomST = {
+      trigger: heroScroll,
+      start: "top top",
+      end: "+=150%",
+      pin: true,
+      scrub: 0.5,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: function(self){
+        heroEased = self.progress;
+        /* --fade completes at 62% of the scroll, matching the 0.62
+           fade tween in the timeline below */
+        currentFade = Math.max(0, 1 - Math.min(1, self.progress / 0.62));
+        paintHeroBg(self.progress);
+        syncParticleOpacity();
+      }
+    };
+    var zoomTl = window.gsap.timeline({ scrollTrigger: zoomST });
+    /* headline zoom (CSS --zoom drives .mega scale) + headline drift
+       + scroll parallax depth, linear so scroll position = zoom */
+    zoomTl.fromTo(hero, {
+      "--zoom": 1,
+      "--scroll-p": 0,
+      "--head-y": "0vh"
+    }, {
+      "--zoom": function(){ return window.innerWidth <= 640 ? 2.6 : 3; },
+      "--scroll-p": 1,
+      "--head-y": "3.5vh",
+      duration: 1, ease: "none"
+    }, 0);
+    /* mascot slides down/out, shrinks, tilts away */
+    zoomTl.fromTo(hero, {
+      "--mascot-y": "0vh",
+      "--mascot-scale": 1,
+      "--mascot-rot": "0deg"
+    }, {
+      "--mascot-y": "58vh",
+      "--mascot-scale": 0.76,
+      "--mascot-rot": "-7deg",
+      duration: 1, ease: "none"
+    }, 0);
+    /* hero chrome fades out early (done by 62% of the scroll) */
+    zoomTl.fromTo(hero, { "--fade": 1 }, { "--fade": 0, duration: 0.62, ease: "none" }, 0);
+    /* big word: scroll-linked scale 0.55 -> 1.3 with the v24 ease-out
+       shape, now on its own ScrollTrigger instead of the shared loop */
+    if (bigword && bigWordText){
+      window.gsap.fromTo(bigWordText, { scale: 0.55 }, {
+        scale: 1.3, ease: "power2.out",
+        scrollTrigger: {
+          trigger: bigword,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.5,
+          invalidateOnRefresh: true
+        }
+      });
+    }
+    paintHeroBg(0);
+  }
+
+  /* Legacy rAF fallback: ONLY runs when ScrollTrigger failed to load.
+     Same behaviour as v24 — a damped rAF loop lerps the rendered
+     progress toward the scroll position and drives the same CSS vars
+     (--zoom capped 1.6x/1.45x, mascot slide/fade, lavender -> pink).
+     Kept deliberately: the task requires a working fallback if the
+     vendored ScrollTrigger is missing. */
+  function initLegacyScroll(){
+    if (!heroScroll || !hero) return;
+    var heroVars = {};
+    function setHeroVar(name, value){
+      if (heroVars[name] === value) return;
+      heroVars[name] = value;
+      hero.style.setProperty(name, value);
+    }
+    function heroProgress(rect){
+      var total = heroScroll.offsetHeight - window.innerHeight;
+      return total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+    }
+    function bigWordProgress(rect){
+      var vh = window.innerHeight;
+      return Math.min(1, Math.max(0, (vh - rect.top) / (vh + rect.height)));
+    }
+    function renderHero(p){
+      /* ease-out: p=0.1 already gives ~21% of the zoom — felt immediately,
+         then it settles into the cap instead of running away. Reduced
+         motion gets a truly still hero: no zoom, drift, fade or colour
+         sweep tied to scroll. */
+      var eased = reduceMotion ? 0 : 1 - Math.pow(1 - p, 2.2);
+      heroEased = eased;
+      currentFade = Math.max(0, 1 - eased * 1.6);
+      setHeroVar("--scroll-p", eased.toFixed(3));
+      /* caps: 1.6x desktop / 1.45x mobile */
+      var maxZoom = window.innerWidth <= 640 ? 1.45 : 1.6;
+      setHeroVar("--zoom", (1 + eased * (maxZoom - 1)).toFixed(3));
+      setHeroVar("--mascot-y", (eased * 58).toFixed(2) + "vh");
+      setHeroVar("--mascot-scale", (1 - eased * 0.24).toFixed(3));
+      setHeroVar("--mascot-rot", (eased * -7).toFixed(2) + "deg");
+      setHeroVar("--head-y", (eased * 3.5).toFixed(2) + "vh");
+      setHeroVar("--fade", currentFade.toFixed(3));
+      /* background takes a smootherstep of the same progress, so the
+         lavender -> pink handoff eases in and out at both ends instead
+         of changing fastest on the first scroll tick; the end colour is
+         the same pink the marquee/meet bands continue from */
+      paintHeroBg(eased);
+      syncParticleOpacity();
+    }
+    var lastWordScale = -1;
+    function renderBigWord(p){
+      /* reduced motion: the word rests at natural size, no scroll growth */
+      var eased = 1 - Math.pow(1 - p, 2);
+      var scale = reduceMotion ? 1 : 0.55 + eased * 0.75;
+      if (Math.abs(scale - lastWordScale) < 0.0005) return;
+      lastWordScale = scale;
+      if (bigWordText) bigWordText.style.transform = "scale(" + scale.toFixed(3) + ")";
+    }
+    /* One damped rAF loop drives both scroll-linked motions. Damping is
+       time-based (tau ~95ms, the old 0.16/frame at 60Hz) so the glide
+       feels identical at 60Hz and 120Hz, and the loop keeps running
+       until BOTH the hero zoom and the big word have settled — the word
+       no longer steps once per scroll event. Rects are read before any
+       style writes, so a frame never forces a synchronous layout. */
+    var heroCur = heroProgress(heroScroll.getBoundingClientRect());
+    var wordCur = bigword ? bigWordProgress(bigword.getBoundingClientRect()) : 0;
+    var heroRaf = null, heroLastTs = 0;
+    function heroLoop(ts){
+      var dt = heroLastTs ? Math.min(50, ts - heroLastTs) : 16.7;
+      heroLastTs = ts;
+      var heroTarget = heroProgress(heroScroll.getBoundingClientRect());
+      var wordTarget = bigword ? bigWordProgress(bigword.getBoundingClientRect()) : 0;
+      var alpha = reduceMotion ? 1 : 1 - Math.exp(-dt / 95);
+      heroCur += (heroTarget - heroCur) * alpha;
+      wordCur += (wordTarget - wordCur) * alpha;
+      if (Math.abs(heroTarget - heroCur) < 0.0004) heroCur = heroTarget;
+      if (Math.abs(wordTarget - wordCur) < 0.0004) wordCur = wordTarget;
+      renderHero(heroCur);
+      renderBigWord(wordCur);
+      if (heroCur !== heroTarget || wordCur !== wordTarget){
+        heroRaf = requestAnimationFrame(heroLoop);
+      } else {
+        heroRaf = null; heroLastTs = 0;
+      }
+    }
+    function onScroll(){
+      if (!heroRaf) heroRaf = requestAnimationFrame(heroLoop);
+    }
+    window.addEventListener("scroll", onScroll, { passive:true });
+    window.addEventListener("resize", onScroll);
+    renderHero(heroCur);
+    renderBigWord(wordCur);
+  }
 
   /* ---------- particle centrepiece + parallax + trail ----------
      Canvas only, no library. A glowing particle "P" (sampled from the
@@ -187,7 +296,7 @@
   (function(){
     var bg = document.getElementById("particleBg");
     var fg = document.getElementById("particleFg");
-    if (!bg || !fg || !bg.getContext) return;
+    if (!bg || !fg || !bg.getContext || !hero || !stage) return;
     var bctx = bg.getContext("2d"), fctx = fg.getContext("2d");
     var COLORS = ["#FF0A6B","#FF2E88","#FF7EB0","#D9005B","#7B3FE4","#9B6BFF","#FFF6E9","#FFFFFF"];
     var W = 0, H = 0, mobile = false, pDots = [], orbit = [], debris = [], sparks = [];
@@ -205,7 +314,7 @@
       var off = document.createElement("canvas");
       off.width = 300; off.height = 380;
       var o = off.getContext("2d");
-      o.font = "400 360px Anton, 'Arial Black', sans-serif";
+      o.font = "800 360px 'Barlow Condensed', Anton, 'Arial Black', sans-serif";
       o.textAlign = "center"; o.textBaseline = "middle";
       o.fillStyle = "#fff";
       o.fillText("P", 150, 198);
@@ -417,7 +526,7 @@
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
     }
-    /* tap burst: a big berry explosion on the foreground canvas */
+    /* tap burst: a big pop explosion on the foreground canvas */
     particleBurst = function(x, y){
       if (reduceMotion) return;
       var n = mobile ? 85 : 150;
@@ -505,13 +614,12 @@
     ], { duration:380, easing:"cubic-bezier(.2,1.6,.3,1)" });
   }
   function updatePopCounts(){
-    popCount.textContent = pops;
-    if (playPopCount) playPopCount.textContent = pops;
-    pulseEl(popCount); pulseEl(playPopCount);
+    if (popCount){ popCount.textContent = pops; pulseEl(popCount); }
+    if (playPopCount){ playPopCount.textContent = pops; pulseEl(playPopCount); }
   }
   var burstColors = ["#FF0A6B","#FFD91A","#7B3FE4","#2ED3A6","#FF7EB0","#FFFDF7"];
   function burst(container, cx, cy, n){
-    if (reduceMotion) return;
+    if (!container || reduceMotion) return;
     for (var i = 0; i < n; i++){
       var bit = document.createElement("span");
       bit.className = "burst-bit";
@@ -540,7 +648,7 @@
   /* WAAPI squash: overrides the idle wave-bob briefly, then the idle
      animation resumes on its own (a class swap used to kill it) */
   function squash(img){
-    if (reduceMotion || !img.animate) return;
+    if (!img || reduceMotion || !img.animate) return;
     img.animate([
       { transform:"translateY(0) scale(1,1)" },
       { transform:"translateY(7px) scale(1.16,.8)", offset:.32 },
@@ -550,7 +658,9 @@
   }
 
   var mascotImg = document.getElementById("mascotImg");
-  document.getElementById("mascotBtn").addEventListener("click", function(){
+  var mascotBtn = document.getElementById("mascotBtn");
+  if (mascotBtn) mascotBtn.addEventListener("click", function(){
+    if (!stage || !hero) return;
     pops++;
     updatePopCounts();
     if (window.__popberyPop) window.__popberyPop();
@@ -561,12 +671,18 @@
     if (particleBurst) particleBurst(rect.left - hRect.left + rect.width/2, rect.top - hRect.top + rect.height/2);
   });
 
-  /* ---------- flavour picker (demo placeholders) ---------- */
+  /* ---------- flavour picker (brand-colour demo) ----------
+     v27: the picker is a brand-colour demo, not a product catalogue.
+     Labels come from the markup's data-name/data-desc attributes
+     (index.html owns them); this code only swaps the preview colours
+     and text. If the Structure Agent removes the picker markup, the
+     whole block below is skipped — no errors, no dead handlers. */
   var disc = document.getElementById("previewDisc");
   var pName = document.getElementById("previewName");
   var pDesc = document.getElementById("previewDesc");
   var pImg = document.getElementById("previewImg");
-  var previewStage = disc.parentElement;
+  var flavPickerOn = !!(disc && pName && pDesc && pImg);
+  var previewStage = disc ? disc.parentElement : null;
   var flavs = document.querySelectorAll(".flav");
   var flavToken = 0;
   var flavAnims = [];   /* tracked so a rapid re-tap replaces, never stacks */
@@ -574,6 +690,28 @@
     var a = el.animate(frames, opts);
     flavAnims.push(a);
     return a;
+  }
+  /* v25 data fix (Lemon Zing): the shipped markup carries the wrong
+     inner colour (#CDC2FF lavender) in data-inner and in the swatch
+     gradient. main.js owns js/main.js only, so the correction is
+     applied here at load — the markup itself still needs fixing by
+     whoever owns index.html. Lemon-yellow is #FFD91A. The swatch
+     gradient is rebuilt from the (corrected) data attributes, same
+     pattern as the other flavours: inner 0–52%, ink ring 53–58%,
+     disc 59–100%. The other three flavours are untouched. */
+  if (flavPickerOn){
+  var lemonBtn = null;
+  flavs.forEach(function(b){
+    if (b.getAttribute("data-name") === "Lemon Zing") lemonBtn = b;
+  });
+  if (lemonBtn){
+    lemonBtn.setAttribute("data-inner", "#FFD91A");
+    var lemonSwatch = lemonBtn.querySelector(".swatch");
+    if (lemonSwatch){
+      lemonSwatch.style.background =
+        "radial-gradient(circle," + lemonBtn.getAttribute("data-inner") +
+        " 0 52%,#14100F 53% 58%," + lemonBtn.getAttribute("data-disc") + " 59% 100%)";
+    }
   }
   flavs.forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -646,6 +784,7 @@
       }, 290);
     });
   });
+  }
 
   /* ---------- mascot play strip ---------- */
   var playMascot = document.getElementById("playMascot");
@@ -665,6 +804,7 @@
   var ringDrive = null;
   if (!reduceMotion){
     (function(){
+      if (!playStrip) return;
       var ringEl = playStrip.querySelector(".play-ring");
       var orbitEl = playStrip.querySelector(".play-orbit");
       if (!ringEl || !orbitEl) return;
@@ -755,6 +895,7 @@
      visually; a rapid second press replaces the fade, never stacks */
   var statusAnim = null;
   function setStatus(text){
+    if (!status) return;
     status.textContent = text;
     if (reduceMotion || !status.animate) return;
     if (statusAnim) statusAnim.cancel();
@@ -764,6 +905,7 @@
     ], { duration:380, easing:"cubic-bezier(.22,1,.36,1)" });
   }
   function burstAtPlayMascot(n){
+    if (!playStrip || !playMascot) return;
     var r = playStrip.getBoundingClientRect();
     var m = playMascot.getBoundingClientRect();
     burst(playStrip, m.left - r.left + m.width/2, m.top - r.top + m.height/2, n);
@@ -778,6 +920,7 @@
      into the squash and the fall, ease-out on launch and landing. */
   var playAnim = null;
   function playMove(frames, duration){
+    if (!playMascot) return;
     if (playAnim) playAnim.cancel();
     playMascot.classList.add("play-moving");
     var anim = playMascot.animate(frames, { duration:duration });
@@ -811,7 +954,8 @@
       if (window.__popberyPop) window.__popberyPop();
     }, delay);
   }
-  document.getElementById("playMascotBtn").addEventListener("click", function(){
+  var playMascotBtn = document.getElementById("playMascotBtn");
+  if (playMascotBtn) playMascotBtn.addEventListener("click", function(){
     pops++;
     updatePopCounts();
     if (reduceMotion){
@@ -821,7 +965,8 @@
     }
     setStatus("Pop! That is " + pops + (pops === 1 ? " pop" : " pops") + " so far.");
   });
-  document.getElementById("btnSpin").addEventListener("click", function(){
+  var btnSpin = document.getElementById("btnSpin");
+  if (btnSpin) btnSpin.addEventListener("click", function(){
     if (reduceMotion){ setStatus("Spin skipped — reduced motion is on."); return; }
     /* anticipation: crouch + wind up against the spin, then a real
        360-degree spin with a hop, landing squash, small rebound
@@ -841,7 +986,8 @@
     }, 170);
     setStatus("Full spin — all the way around, wave and all.");
   });
-  document.getElementById("btnBurst").addEventListener("click", function(){
+  var btnBurst = document.getElementById("btnBurst");
+  if (btnBurst) btnBurst.addEventListener("click", function(){
     pops++;
     updatePopCounts();
     if (reduceMotion){
@@ -849,18 +995,20 @@
     } else {
       playSquashBurst(28, 150);
     }
-    setStatus("Berry burst! That is the Popbery hello.");
+    setStatus("Pop burst! That is the Popbery hello.");
   });
-  document.getElementById("btnRing").addEventListener("click", function(){
+  var btnRing = document.getElementById("btnRing");
+  if (btnRing) btnRing.addEventListener("click", function(){
     turbo = !turbo;
     /* scoped to this strip: ring + dashed orbit ease from 12s to 1.7s
        per turn over ~0.8s (and back), turn pink, TURBO badge pops */
-    playStrip.classList.toggle("turbo", turbo);
+    if (playStrip) playStrip.classList.toggle("turbo", turbo);
     if (ringDrive) ringDrive.setTurbo(turbo);
     this.setAttribute("aria-pressed", turbo ? "true" : "false");
     this.textContent = turbo ? "Ring: chill" : "Ring: turbo";
-    if (turbo && !reduceMotion){
-      playStrip.querySelector(".play-ring-wrap").animate([
+    if (turbo && !reduceMotion && playStrip){
+      var ringWrap = playStrip.querySelector(".play-ring-wrap");
+      if (ringWrap) ringWrap.animate([
         { transform:"scale(1)" },
         { transform:"scale(1.09) rotate(2deg)", offset:.45 },
         { transform:"scale(1)" }
@@ -871,7 +1019,8 @@
       ? (reduceMotion ? "Turbo ring ON — pink ring and badge, motion held for reduced motion." : "Turbo ring ON — watch the ring around Poppy spin fast.")
       : "Ring back to chill speed. Slow and smooth.");
   });
-  document.getElementById("btnBounce").addEventListener("click", function(){
+  var btnBounce = document.getElementById("btnBounce");
+  if (btnBounce) btnBounce.addEventListener("click", function(){
     if (reduceMotion){ setStatus("Bounce skipped — reduced motion is on."); return; }
     /* big bounce: anticipation crouch, ease-out launch, ease-in
        fall, landing squash, smaller rebound bounce, soft settle */
@@ -985,11 +1134,13 @@
   }
 
   /* ---------- soft background music (WebAudio, no file) ----------
-     Browsers block autoplay: music starts on first tap anywhere or via
-     the Music button; the same toggle mutes music + pop sounds. */
+     v25: music starts ONLY from the Music (#soundBtn) button — there
+     is no first-tap autostart anywhere. Mascot tap / Skip / any other
+     tap must never start it. The same toggle mutes music + pop
+     sounds. Default off. */
   var soundBtn = document.getElementById("soundBtn");
   var actx = null, master = null, musicTimer = null, chordIdx = 0, noteIdx = 0;
-  var soundOn = false, userMuted = false;
+  var soundOn = false;
   var CHORDS = [
     [261.63, 329.63, 392.00, 493.88],  /* Cmaj7 */
     [220.00, 261.63, 329.63, 392.00],  /* Am7   */
@@ -1038,9 +1189,12 @@
   function setSound(on){
     if (on && !ensureAudio()) return;
     soundOn = on;
-    soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
-    soundBtn.setAttribute("aria-label", on ? "Mute background music" : "Turn background music on");
-    document.getElementById("soundState").textContent = on ? "on" : "off";
+    if (soundBtn){
+      soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      soundBtn.setAttribute("aria-label", on ? "Mute background music" : "Turn background music on");
+    }
+    var soundState = document.getElementById("soundState");
+    if (soundState) soundState.textContent = on ? "on" : "off";
     if (!actx) return;
     if (on){
       if (actx.resume) { var rp = actx.resume(); if (rp && rp.catch) rp.catch(function(){}); }
@@ -1069,8 +1223,7 @@
     o.connect(g); g.connect(master);
     o.start(t); o.stop(t + 0.15);
   };
-  soundBtn.addEventListener("click", function(){
-    userMuted = soundOn;          /* turning off = stay off until button again */
+  if (soundBtn) soundBtn.addEventListener("click", function(){
     setSound(!soundOn);
   });
   document.addEventListener("visibilitychange", function(){
@@ -1078,31 +1231,28 @@
     if (document.hidden){ if (actx.suspend) actx.suspend(); }
     else if (soundOn && actx.resume){ var rp2 = actx.resume(); if (rp2 && rp2.catch) rp2.catch(function(){}); }
   });
-  document.addEventListener("pointerdown", function firstTap(e){
-    if (soundBtn.contains(e.target)) return;
-    document.removeEventListener("pointerdown", firstTap);
-    if (!soundOn && !userMuted) setSound(true);
-  });
+  /* (v25: no first-tap autostart — see the header of this section.) */
 
   /* ---------- mobile menu ---------- */
   var menuBtn = document.getElementById("menuBtn");
   var mobileMenu = document.getElementById("mobileMenu");
   var topbar = document.getElementById("topbar");
   function setMenu(open){
+    if (!mobileMenu || !menuBtn) return;
     mobileMenu.classList.toggle("open", open);
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
     menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   }
-  function menuIsOpen(){ return mobileMenu.classList.contains("open"); }
-  menuBtn.addEventListener("click", function(){ setMenu(!menuIsOpen()); });
-  mobileMenu.querySelectorAll("a").forEach(function(link){
+  function menuIsOpen(){ return !!(mobileMenu && mobileMenu.classList.contains("open")); }
+  if (menuBtn) menuBtn.addEventListener("click", function(){ setMenu(!menuIsOpen()); });
+  if (mobileMenu) mobileMenu.querySelectorAll("a").forEach(function(link){
     link.addEventListener("click", function(){ setMenu(false); });
   });
   document.addEventListener("click", function(e){
-    if (menuIsOpen() && !topbar.contains(e.target) && !mobileMenu.contains(e.target)) setMenu(false);
+    if (menuIsOpen() && topbar && !topbar.contains(e.target) && mobileMenu && !mobileMenu.contains(e.target)) setMenu(false);
   });
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && menuIsOpen()){ setMenu(false); menuBtn.focus(); }
+    if (e.key === "Escape" && menuIsOpen()){ setMenu(false); if (menuBtn) menuBtn.focus(); }
   });
   window.addEventListener("resize", function(){
     if (window.innerWidth > 920 && menuIsOpen()) setMenu(false);
@@ -1118,19 +1268,22 @@
       else link.removeAttribute("aria-current");
     });
   }
+  /* v27: spy targets are derived from the nav links themselves
+     (href="#services" + data-nav="services" -> observe #services),
+     so a Structure-Agent rename to Services/Work/Process/About/
+     Contact needs no JS change. A link whose section is gone is
+     simply skipped — never an error. */
   if ("IntersectionObserver" in window){
-    var spyTargets = [
-      ["top", "home"], ["flavours", "flavours"], ["about", "about"],
-      ["play", "play"], ["contact", "contact"]
-    ];
     var spy = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         if (en.isIntersecting) setActiveNav(en.target.getAttribute("data-spy"));
       });
     }, { rootMargin: "-30% 0px -60% 0px" });
-    spyTargets.forEach(function(pair){
-      var el = document.getElementById(pair[0]);
-      if (el){ el.setAttribute("data-spy", pair[1]); spy.observe(el); }
+    navLinks.forEach(function(link){
+      var href = link.getAttribute("href") || "";
+      if (href.charAt(0) !== "#") return;
+      var el = document.getElementById(href.slice(1));
+      if (el){ el.setAttribute("data-spy", link.getAttribute("data-nav")); spy.observe(el); }
     });
   }
 
@@ -1151,7 +1304,8 @@
   }
 
   /* ---------- footer back to top ---------- */
-  document.getElementById("btnTop").addEventListener("click", function(){
+  var btnTop = document.getElementById("btnTop");
+  if (btnTop) btnTop.addEventListener("click", function(){
     window.scrollTo({ top:0, behavior: reduceMotion ? "auto" : "smooth" });
   });
 })();
