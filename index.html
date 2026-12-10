@@ -4,90 +4,54 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<title>Popbery — Pop! Goes the Berry</title>
-<meta name="description" content="Popbery is a playful berry-pop brand built around its hot-pink waving mascot — pop, berry, smile." />
+<title>Popbery — Marketing Agency</title>
+<meta name="description" content="Popbery is a marketing agency. Services, work and contact details to be confirmed after the client meeting." />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#CDC2FF" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#4A3D8F" />
 <!-- Open Graph / Twitter: no og:url or canonical until a stable canonical
      domain is confirmed — no guessed URL is published here. -->
-<meta property="og:title" content="Popbery — Pop! Goes the Berry" />
-<meta property="og:description" content="Popbery is a playful berry-pop brand built around its hot-pink waving mascot — pop, berry, smile." />
+<meta property="og:title" content="Popbery — Marketing Agency" />
+<meta property="og:description" content="Popbery is a marketing agency. Services, work and contact details to be confirmed after the client meeting." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="assets/mascots/mascot-lips-v2.png" />
-<meta property="og:image:alt" content="Popbery mascot — hot-pink berry character waving" />
+<meta property="og:image:alt" content="Popbery mascot — hot-pink lips character waving" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Popbery — Pop! Goes the Berry" />
-<meta name="twitter:description" content="Popbery is a playful berry-pop brand built around its hot-pink waving mascot — pop, berry, smile." />
+<meta name="twitter:title" content="Popbery — Marketing Agency" />
+<meta name="twitter:description" content="Popbery is a marketing agency. Services, work and contact details to be confirmed after the client meeting." />
 <meta name="twitter:image" content="assets/mascots/mascot-lips-v2.png" />
-<meta name="twitter:image:alt" content="Popbery mascot — hot-pink berry character waving" />
+<meta name="twitter:image:alt" content="Popbery mascot — hot-pink lips character waving" />
 <link rel="icon" type="image/png" href="assets/logos/logo-lips-mark.png" />
 <link rel="apple-touch-icon" href="assets/logos/logo-lips-mark.png" />
-<link rel="preload" href="assets/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="assets/mascots/mascot-lips-v2-cutout.png" as="image" />
+<!-- Marks JS users before first paint: CSS paints the hero black for
+     them (the intro's first frame) and hides the subline/options
+     until their beat. No-JS users never get the class, so they see
+     the full lavender hero. intro.js removes the black paint at
+     settle (intro-done) and on every early exit. -->
+<script>document.documentElement.classList.add("js");</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"Popbery","logo":"assets/logos/logo-wordmark.png"}
 </script>
 <link rel="stylesheet" href="css/styles.css" />
-<noscript><style>#intro{display:none !important;}</style></noscript>
 </head>
 <body>
-
-<!-- ============ v24 INTRO (Animation agent, 10 Dec 2026) ============
-     Implements MOTION-SPEC.md: black → white → pink stages on ONE fixed
-     overlay, persistent mascot (whole-image walk — the PNG is a flat
-     image, limbs baked in), FP beats 1–3, GSAP master + nested
-     timelines, walk loop separate. Sequencing lives in js/intro.js.
-     Pink token #fc0667: reconciled — sampled from the CURRENT brand
-     wordmarks' lips (see BUILD-NOTES.md §11); the spec's #F00060 came
-     from the OLD 1000x770 mascot. Top lockup on the pink stage is the
-     BLACK WORDMARK, not the lips mark (pink-on-pink is near-invisible;
-     Kirti to confirm/swap — see BUILD-NOTES.md §12). The spec's 44px
-     lips-mark badge next to the Stage 3 title is NOT built: no
-     lips-alone asset exists on disk (the file named logo-lips-mark.png
-     is a WHITE wordmark, not a lips mark) and it would be pink-on-pink.
-     Option labels are PLACEHOLDERS (TBC) — real services list comes
-     from the next client meeting; see MOTION-SPEC.md §4.2.
-     #intro is visible from first paint (black bg, CSS) — never a white
-     flash. No-JS users get the hero via the <noscript> style in <head>;
-     no-GSAP / reduced-motion / returning-visit users get the hero via
-     js/intro.js removing this overlay before it can play.
-     ============================================================ -->
-<div id="intro" role="region" aria-label="Popbery intro animation">
-  <div id="intro-bg" aria-hidden="true"></div>
-  <p id="intro-headline" aria-hidden="true">POPBERY</p>
-  <img id="intro-logo-wordmark" src="assets/logos/logo-wordmark.png" width="2591" height="749" alt="Popbery" aria-hidden="true" />
-  <p id="intro-subline" aria-hidden="true">Let me show you where we can go</p>
-  <div id="intro-mascot-wrap" aria-hidden="true">
-    <div id="intro-disc" aria-hidden="true"></div>
-    <div id="intro-shadow" aria-hidden="true"></div>
-    <img id="intro-mascot" src="assets/mascots/mascot-lips-v2-cutout.png" width="2160" height="2160" alt="" />
-  </div>
-  <div id="intro-options" aria-hidden="true">
-    <p id="intro-options-title">Let&rsquo;s explore your options</p>
-    <!-- PLACEHOLDER option labels (TBC) — NOT confirmed services. -->
-    <ul class="intro-options-list">
-      <li><span class="intro-option-chip">Branding</span></li>
-      <li><span class="intro-option-chip">Social Media</span></li>
-      <li><span class="intro-option-chip">Campaigns</span></li>
-      <li><span class="intro-option-chip">Content</span></li>
-    </ul>
-  </div>
-  <button id="intro-skip" type="button" aria-label="Skip intro animation">Skip intro</button>
-</div>
-
 
 <header class="topbar" id="topbar">
   <a class="wordmark" href="#top" aria-label="Popbery — home"><img src="assets/logos/logo-wordmark.png" width="2591" height="749" alt="Popbery" /></a>
   <nav class="topnav" aria-label="Primary">
     <a href="#top" data-nav="home" class="active" aria-current="page">Home</a>
-    <a href="#flavours" data-nav="flavours">Flavours</a>
+    <a href="#services" data-nav="services">Services</a>
+    <a href="#work" data-nav="work">Work</a>
+    <a href="#process" data-nav="process">Process</a>
     <a href="#about" data-nav="about">About</a>
-    <a href="#play" data-nav="play">Play</a>
     <a href="#contact" data-nav="contact" class="cta">Contact</a>
   </nav>
   <div class="nav-actions">
+    <button class="replay-btn" id="replayIntro" type="button" aria-label="Replay the intro animation"><span aria-hidden="true">↻</span><span class="replay-word">Replay intro</span></button>
     <button class="sound-btn" id="soundBtn" aria-pressed="false" aria-label="Turn background music on"><span class="note" aria-hidden="true">♪</span><span class="sound-word" aria-hidden="true">Music</span><span id="soundState" aria-hidden="true">off</span></button>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
       <span class="bar" aria-hidden="true"></span>
@@ -99,9 +63,10 @@
 
 <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
   <a href="#top" data-nav="home" class="active" aria-current="page">Home<span class="arrow" aria-hidden="true">→</span></a>
-  <a href="#flavours" data-nav="flavours">Flavours<span class="arrow" aria-hidden="true">→</span></a>
+  <a href="#services" data-nav="services">Services<span class="arrow" aria-hidden="true">→</span></a>
+  <a href="#work" data-nav="work">Work<span class="arrow" aria-hidden="true">→</span></a>
+  <a href="#process" data-nav="process">Process<span class="arrow" aria-hidden="true">→</span></a>
   <a href="#about" data-nav="about">About<span class="arrow" aria-hidden="true">→</span></a>
-  <a href="#play" data-nav="play">Play<span class="arrow" aria-hidden="true">→</span></a>
   <a href="#contact" data-nav="contact">Contact<span class="arrow" aria-hidden="true">→</span></a>
 </nav>
 
@@ -111,21 +76,25 @@
   <div class="hero" id="hero">
     <div class="hero-headline">
       <p class="hero-eyebrow">Pop ✦ Berry ✦ Smile</p>
-      <h1 class="mega" id="megaHeadline" tabindex="-1" aria-label="Popbery"><span class="ltr" style="--i:0" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">P</span></span></span><span class="ltr" style="--i:1" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">O</span></span></span><span class="ltr" style="--i:2" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">P</span></span></span><span class="ltr" style="--i:3" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">B</span></span></span><span class="ltr" style="--i:4" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">E</span></span></span><span class="ltr" style="--i:5" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">R</span></span></span><span class="ltr" style="--i:6" aria-hidden="true"><span class="ltr-wave"><span class="ltr-pop">Y</span></span></span></h1>
+      <!-- v25: ONE persistent plain-text headline — the same element
+           from load through scroll. No per-letter spans: the stagger
+           dance and infinite wave are gone. -->
+      <h1 class="mega" id="megaHeadline">POPBERY</h1>
+      <p class="hero-subline" id="heroSubline">Pop in, say hi, stay a while.</p>
     </div>
 
     <canvas class="particle-canvas particle-bg" id="particleBg" aria-hidden="true"></canvas>
 
     <!-- flying deco: berries, stars, paper planes crossing the hero -->
-    <div class="deco d1 near wob-bob" style="top:33%;animation-duration:12.6s;animation-delay:-2.9s;--depth:36;--wob-dur:2.9s;--wob-delay:-1.1s;" aria-hidden="true"><svg width="72" height="72" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#FF0A6B" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#D9005B" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
-    <div class="deco d2 mid wob-spin" style="top:24%;animation-duration:16.4s;animation-delay:-5.6s;--depth:22;--wob-dur:8.5s;--wob-delay:-3.4s;" aria-hidden="true"><svg width="58" height="58" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FFD91A" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <div class="deco d3 near wob-bank" style="top:63%;animation-duration:10.8s;animation-delay:-6.1s;--depth:38;--wob-dur:2.6s;--wob-delay:-.7s;" aria-hidden="true"><svg width="88" height="55" viewBox="0 0 64 40"><path d="M2 20 L62 2 L44 38 L38 24 Z" fill="#FFFDF7" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/><path d="M38 24 L62 2" fill="none" stroke="#14100F" stroke-width="3"/></svg></div>
-    <div class="deco d4 mid wob-rock" style="top:57%;animation-duration:15.2s;animation-delay:-3.4s;--depth:20;--wob-dur:3.7s;--wob-delay:-2.2s;" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#7B3FE4" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#9B6BFF" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
-    <div class="deco d5 far wob-spin-rev" style="top:44%;animation-duration:21.5s;animation-delay:-14.2s;--depth:9;--fly-o:.82;--wob-dur:11s;--wob-delay:-6.1s;" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FF0A6B" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <div class="deco d6 mid wob-bob" style="top:75%;animation-duration:18.7s;animation-delay:-9.3s;--depth:14;--fly-o:.92;--wob-dur:4.3s;--wob-delay:-3.1s;" aria-hidden="true"><svg width="50" height="50" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#FF0A6B" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#FF7EB0" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
-    <div class="deco d7 near wob-bank" style="top:17%;animation-duration:13.9s;animation-delay:-3.7s;--depth:28;--wob-dur:3.1s;--wob-delay:-1.8s;" aria-hidden="true"><svg width="72" height="45" viewBox="0 0 64 40"><path d="M2 20 L62 2 L44 38 L38 24 Z" fill="#FFFDF7" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/><path d="M38 24 L62 2" fill="none" stroke="#14100F" stroke-width="3"/></svg></div>
-    <div class="deco d8 far wob-spin" style="top:81%;animation-duration:20.3s;animation-delay:-12.8s;--depth:10;--fly-o:.85;--wob-dur:9.4s;--wob-delay:-4.7s;" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FFFDF7" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg></div>
-    <div class="deco d9 far wob-rock" style="top:51%;animation-duration:24.6s;animation-delay:-7.9s;--depth:8;--fly-o:.8;--wob-dur:5.2s;--wob-delay:-2.6s;" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#2ED3A6" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#7B3FE4" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
+    <div class="deco d1 near wob-bob" style="top:21%;animation-duration:12.6s;animation-delay:-2.9s;--depth:36;--wob-dur:2.9s;--wob-delay:-1.1s;" aria-hidden="true"><svg width="72" height="72" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#FF0A6B" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#D9005B" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
+    <div class="deco d2 mid wob-spin" style="top:19%;animation-duration:16.4s;animation-delay:-5.6s;--depth:22;--wob-dur:8.5s;--wob-delay:-3.4s;" aria-hidden="true"><svg width="58" height="58" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FFD91A" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <div class="deco d3 near wob-bank" style="top:53%;animation-duration:10.8s;animation-delay:-6.1s;--depth:38;--wob-dur:2.6s;--wob-delay:-.7s;" aria-hidden="true"><svg width="88" height="55" viewBox="0 0 64 40"><path d="M2 20 L62 2 L44 38 L38 24 Z" fill="#FFFDF7" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/><path d="M38 24 L62 2" fill="none" stroke="#14100F" stroke-width="3"/></svg></div>
+    <div class="deco d4 mid wob-rock" style="top:51%;animation-duration:15.2s;animation-delay:-3.4s;--depth:20;--wob-dur:3.7s;--wob-delay:-2.2s;" aria-hidden="true"><svg width="56" height="56" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#7B3FE4" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#9B6BFF" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
+    <div class="deco d5 far wob-spin-rev" style="top:55%;animation-duration:21.5s;animation-delay:-14.2s;--depth:9;--fly-o:.82;--wob-dur:11s;--wob-delay:-6.1s;" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FF0A6B" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <div class="deco d6 mid wob-bob" style="top:62%;animation-duration:18.7s;animation-delay:-9.3s;--depth:14;--fly-o:.92;--wob-dur:4.3s;--wob-delay:-3.1s;" aria-hidden="true"><svg width="50" height="50" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#FF0A6B" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#FF7EB0" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
+    <div class="deco d7 near wob-bank" style="top:12%;animation-duration:13.9s;animation-delay:-3.7s;--depth:28;--wob-dur:3.1s;--wob-delay:-1.8s;" aria-hidden="true"><svg width="72" height="45" viewBox="0 0 64 40"><path d="M2 20 L62 2 L44 38 L38 24 Z" fill="#FFFDF7" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/><path d="M38 24 L62 2" fill="none" stroke="#14100F" stroke-width="3"/></svg></div>
+    <div class="deco d8 far wob-spin" style="top:48%;animation-duration:20.3s;animation-delay:-12.8s;--depth:10;--fly-o:.85;--wob-dur:9.4s;--wob-delay:-4.7s;" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FFFDF7" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg></div>
+    <div class="deco d9 far wob-rock" style="top:54%;animation-duration:24.6s;animation-delay:-7.9s;--depth:8;--fly-o:.8;--wob-dur:5.2s;--wob-delay:-2.6s;" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 54 54"><circle cx="22" cy="32" r="16" fill="#2ED3A6" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#7B3FE4" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg></div>
 
     <div class="stage" id="stage">
       <svg class="ring" viewBox="0 0 400 400" aria-hidden="true">
@@ -144,9 +113,27 @@
       </div>
     </div>
 
+    <!-- v25: the intro's options live in the hero and stay there.
+         Chips are PLACEHOLDERS (TBC) — real services come from the
+         next client meeting. -->
+    <div class="hero-options" id="heroOptions">
+      <p class="hero-options-title">Pick your pop <span class="options-tbc">Placeholder</span></p>
+      <ul class="hero-options-list">
+        <li><span class="hero-option-chip">Branding <span class="chip-tbc">TBC</span></span></li>
+        <li><span class="hero-option-chip">Social Media <span class="chip-tbc">TBC</span></span></li>
+        <li><span class="hero-option-chip">Campaigns <span class="chip-tbc">TBC</span></span></li>
+        <li><span class="hero-option-chip">Content <span class="chip-tbc">TBC</span></span></li>
+      </ul>
+    </div>
+
     <p class="mega2">POP! GOES THE BERRY</p>
 
     <canvas class="particle-canvas particle-fg" id="particleFg" aria-hidden="true"></canvas>
+
+    <!-- v26 §4: on phones the Skip control is a 48px circle (✕) — the
+         full "Skip intro" pill (109px) covered the eyebrow pill's tail
+         on 390px. Same button, same action; the text shows on desktop. -->
+    <button class="intro-skip" id="introSkip" type="button" aria-label="Skip intro"><span class="skip-x" aria-hidden="true">✕</span><span class="skip-word">Skip intro</span></button>
 
     <div class="hero-foot">
       <div class="pop-chip">Tap her — pops so far <b id="popCount">0</b></div>
@@ -155,12 +142,14 @@
   </div>
 </div>
 
-<!-- MARQUEE -->
+<!-- MARQUEE — text is built in js/main.js (JS agent: replace the
+     berry wording there with agency-neutral words, e.g. POPBERY •
+     BRANDING • SOCIAL • CAMPAIGNS • CONTENT). HTML shell only. -->
 <div class="marquee" aria-hidden="true">
   <div class="marquee-track" id="marqueeTrack"></div>
 </div>
 
-<!-- ABOUT / MEET THE MASCOT -->
+<!-- ABOUT — agency About; one honest paragraph, no invented facts -->
 <section class="meet" id="about" aria-labelledby="about-title">
   <div class="meet-deco md1 float-b" aria-hidden="true">
     <svg width="46" height="46" viewBox="0 0 46 46"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FFD91A" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg>
@@ -171,64 +160,140 @@
   <div class="wrap">
     <div class="meet-grid">
       <div>
-        <span class="kicker">About Popbery · Meet the mascot</span>
-        <h2 class="big" id="about-title">A pop of <span class="hl">berry joy,</span><br />with a wave for everyone.</h2>
+        <span class="kicker">About Popbery</span>
+        <h2 class="big" id="about-title">A marketing agency <br />with a pop.</h2>
         <p class="lede">
-          Popbery is a pop of berry joy — bright, bold and cheerful, with one
-          hot-pink mascot front and centre. Big eyes, a big smile, and a hand
-          that is always mid-wave: she is here to say hello first and make
-          everything around her feel a little more fun.
+          Popbery is a marketing agency. It works in branding, social media,
+          campaigns and content — bright, bold and built to be noticed, with
+          one hot-pink mascot front and centre.
         </p>
         <p class="lede">
-          The idea is simple and done loudly — flat colour, thick ink outlines,
-          lemon-yellow and lavender against the pink, and no fuss in between.
-          Wherever Popbery pops up, it should feel like a friendly hello you
-          can spot from across the room.
+          The mascot waves first: big eyes, a big smile, and a hand that is
+          always mid-wave. She is the friendly hello at the front of the
+          agency — flat colour, thick ink outlines, lemon-yellow and lavender
+          against the pink, and no fuss in between.
         </p>
-        <div class="fact-row">
-          <div class="fact"><b>1</b> wave, always on</div>
-          <div class="fact"><b>Flat</b> colour, bold outlines</div>
-          <div class="fact"><b>0</b> boring corners</div>
-        </div>
+        <p class="lede">
+          Services, work and contact details are to be confirmed after the
+          client meeting.
+        </p>
       </div>
       <div class="meet-visual">
         <span class="meet-sticker s-hi" aria-hidden="true">Hi!</span>
         <div class="meet-blob">
-          <img src="assets/mascots/mascot-lips-v2-cutout.png" width="2160" height="2160" loading="lazy" decoding="async" alt="Popbery mascot — hot-pink berry character waving" />
+          <img src="assets/mascots/mascot-lips-v2-cutout.png" width="2160" height="2160" loading="lazy" decoding="async" alt="Popbery mascot — hot-pink lips character waving" />
         </div>
         <span class="meet-sticker s-pop" aria-hidden="true">POP!</span>
         <span class="meet-sticker s-smile" aria-hidden="true">SMILE ✦</span>
       </div>
     </div>
 
-    <div class="trait-grid">
-      <article class="trait t-wave">
-        <span class="t-num" aria-hidden="true">01</span>
-        <h3>She waves</h3>
-        <p>The wave comes first. Before anything else, Popbery greets you — friendly, open and impossible to walk past without noticing.</p>
-      </article>
-      <article class="trait t-pop">
-        <span class="t-num" aria-hidden="true">02</span>
-        <h3>She pops</h3>
-        <p>A small moment with big energy. One burst of hot pink against yellow and lavender, and the whole page wakes up.</p>
-      </article>
-      <article class="trait t-smile">
-        <span class="t-num" aria-hidden="true">03</span>
-        <h3>She smiles</h3>
-        <p>That smile is the brand in one expression — cheerful, welcoming, and always ready for the next hello.</p>
-      </article>
-    </div>
-
-    <p class="meet-equation">POPBERY = <span class="eq-pop">POP</span> + <span class="eq-berry">BERRY</span> + <span class="eq-smile">SMILE</span></p>
+    <!-- The original Popbery mascot (6 Dec) — previously on disk only.
+         CSS agent: .legacy-mascot is a new class, please style it. -->
+    <figure class="legacy-mascot">
+      <img src="assets/mascots/mascot-v1-legacy.png" width="1000" height="770" loading="lazy" decoding="async" alt="The original Popbery mascot — hot-pink cartoon character waving" />
+      <figcaption>The original Popbery mascot — the first character, still part of the story.</figcaption>
+    </figure>
   </div>
 </section>
 
-<!-- FLAVOURS — demo placeholders; final flavours to be confirmed -->
+<!-- SERVICES — the 4 hero-chip categories; details TBC after the client meeting -->
+<section class="services" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <span class="kicker">Services · Details to be confirmed</span>
+    <h2 class="big" id="services-title">What Popbery does.</h2>
+    <p class="lede">Four areas of work. The details of each service are to be confirmed after the client meeting.</p>
+    <div class="services-grid">
+      <article class="service-card">
+        <h3>Branding</h3>
+        <p>Brand identity — the look, feel and voice a brand is recognised by.</p>
+        <span class="tbc-badge">Details to be confirmed after the client meeting</span>
+      </article>
+      <article class="service-card">
+        <h3>Social Media</h3>
+        <p>Social media — content and presence for a brand's social channels.</p>
+        <span class="tbc-badge">Details to be confirmed after the client meeting</span>
+      </article>
+      <article class="service-card">
+        <h3>Campaigns</h3>
+        <p>Campaigns — planned pushes that get a brand noticed.</p>
+        <span class="tbc-badge">Details to be confirmed after the client meeting</span>
+      </article>
+      <article class="service-card">
+        <h3>Content</h3>
+        <p>Content — the words, images and ideas a brand puts out.</p>
+        <span class="tbc-badge">Details to be confirmed after the client meeting</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- WORK — placeholder portfolio; no fake clients, case studies or results -->
+<section class="work" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <span class="kicker">Work · To be added</span>
+    <h2 class="big" id="work-title">Work to be added <br />after the client meeting.</h2>
+    <p class="lede">Real projects will appear here once the client confirms them. Nothing here is a finished case study yet.</p>
+    <div class="work-grid">
+      <article class="work-card">
+        <h3>Project — to be confirmed</h3>
+        <span class="tbc-badge">TBC</span>
+      </article>
+      <article class="work-card">
+        <h3>Project — to be confirmed</h3>
+        <span class="tbc-badge">TBC</span>
+      </article>
+      <article class="work-card">
+        <h3>Project — to be confirmed</h3>
+        <span class="tbc-badge">TBC</span>
+      </article>
+      <article class="work-card">
+        <h3>Project — to be confirmed</h3>
+        <span class="tbc-badge">TBC</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS — generic agency process; no invented methodology or timelines -->
+<section class="process" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <span class="kicker">Process · How it works</span>
+    <h2 class="big" id="process-title">Meet. Plan. Make. Launch.</h2>
+    <p class="lede">Four simple steps, in order. Timings and details are to be confirmed after the client meeting.</p>
+    <ol class="process-steps">
+      <li class="process-step">
+        <span class="process-num" aria-hidden="true">1</span>
+        <h3>Meet</h3>
+        <p>We meet and talk about the brand and what it needs.</p>
+      </li>
+      <li class="process-step">
+        <span class="process-num" aria-hidden="true">2</span>
+        <h3>Plan</h3>
+        <p>We agree on the idea and the shape of the work.</p>
+      </li>
+      <li class="process-step">
+        <span class="process-num" aria-hidden="true">3</span>
+        <h3>Make</h3>
+        <p>We make the work — design, words and all.</p>
+      </li>
+      <li class="process-step">
+        <span class="process-num" aria-hidden="true">4</span>
+        <h3>Launch</h3>
+        <p>We put it out into the world and see it pop.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- BRAND FLAVOURS — identity demo: the 4 colour names are brand-colour
+     demos only, NOT products for sale. Picker markup/ids kept so the
+     JS flavour picker still works. -->
 <section class="flavours" id="flavours" aria-labelledby="flavours-title">
   <div class="wrap">
-    <span class="kicker">Flavours · Demo placeholders</span>
-    <h2 class="big" id="flavours-title">Four demo flavours.<br />One berry.</h2>
-    <p class="lede demo-lede">These four names and colours are demo placeholders for design only. Final flavours and details are to be confirmed.</p>
+    <span class="kicker">Brand flavours · Identity demo</span>
+    <h2 class="big" id="flavours-title">Four brand colours. <br />One identity.</h2>
+    <p class="lede demo-lede">Demo placeholders for brand colours only — not products for sale. Final colours and details are to be confirmed.</p>
     <div class="flav-layout">
       <div class="preview">
         <div class="preview-stage">
@@ -238,29 +303,29 @@
           <span class="demo-badge" aria-hidden="true">DEMO placeholder</span>
         </div>
         <div aria-live="polite">
-          <div class="preview-name" id="previewName">Berry Blast</div>
-          <p class="preview-desc" id="previewDesc">Demo placeholder shown in hot pink. Final flavour details to be confirmed.</p>
+          <div class="preview-name" id="previewName">Hot Pink</div>
+          <p class="preview-desc" id="previewDesc">Demo placeholder shown in hot pink. Brand colour demo only — not a product for sale.</p>
         </div>
       </div>
-      <div class="flav-list" role="group" aria-label="Choose a demo flavour placeholder">
-        <button class="flav" data-name="Berry Blast" data-disc="#FF0A6B" data-inner="#FFD91A" data-outline="#14100F" data-tint="#FF0A6B" data-desc="Demo placeholder shown in hot pink. Final flavour details to be confirmed." aria-pressed="true" aria-label="Berry Blast, demo placeholder">
+      <div class="flav-list" role="group" aria-label="Choose a demo brand colour">
+        <button class="flav" data-name="Hot Pink" data-disc="#FF0A6B" data-inner="#FFD91A" data-outline="#14100F" data-tint="#FF0A6B" data-desc="Demo placeholder shown in hot pink. Brand colour demo only — not a product for sale." aria-pressed="true" aria-label="Hot Pink, demo placeholder">
           <span class="swatch" aria-hidden="true" style="background:radial-gradient(circle,#FFD91A 0 52%,#14100F 53% 58%,#FF0A6B 59% 100%)"></span>
-          <span class="ftext"><span class="fname-row"><span class="fname">Berry Blast</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Hot pink disc</span></span>
+          <span class="ftext"><span class="fname-row"><span class="fname">Hot Pink</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Hot pink disc</span></span>
           <span class="go" aria-hidden="true">→</span>
         </button>
-        <button class="flav" data-name="Lemon Zing" data-disc="#FFD91A" data-inner="#CDC2FF" data-outline="#7B3FE4" data-tint="#FFD91A" data-desc="Demo placeholder shown in lemon yellow. Final flavour details to be confirmed." aria-pressed="false" aria-label="Lemon Zing, demo placeholder">
-          <span class="swatch" aria-hidden="true" style="background:radial-gradient(circle,#CDC2FF 0 52%,#14100F 53% 58%,#FFD91A 59% 100%)"></span>
-          <span class="ftext"><span class="fname-row"><span class="fname">Lemon Zing</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Lemon-yellow disc</span></span>
+        <button class="flav" data-name="Lemon Yellow" data-disc="#FFD91A" data-inner="#FFD91A" data-outline="#7B3FE4" data-tint="#FFD91A" data-desc="Demo placeholder shown in lemon yellow. Brand colour demo only — not a product for sale." aria-pressed="false" aria-label="Lemon Yellow, demo placeholder">
+          <span class="swatch" aria-hidden="true" style="background:radial-gradient(circle,#FFD91A 0 52%,#14100F 53% 58%,#FFD91A 59% 100%)"></span>
+          <span class="ftext"><span class="fname-row"><span class="fname">Lemon Yellow</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Lemon-yellow disc</span></span>
           <span class="go" aria-hidden="true">→</span>
         </button>
-        <button class="flav" data-name="Grape Rush" data-disc="#7B3FE4" data-inner="#FFFDF7" data-outline="#7B3FE4" data-tint="#7B3FE4" data-desc="Demo placeholder shown in grape purple. Final flavour details to be confirmed." aria-pressed="false" aria-label="Grape Rush, demo placeholder">
+        <button class="flav" data-name="Grape Purple" data-disc="#7B3FE4" data-inner="#FFFDF7" data-outline="#7B3FE4" data-tint="#7B3FE4" data-desc="Demo placeholder shown in grape purple. Brand colour demo only — not a product for sale." aria-pressed="false" aria-label="Grape Purple, demo placeholder">
           <span class="swatch" aria-hidden="true" style="background:radial-gradient(circle,#FFFDF7 0 52%,#14100F 53% 58%,#7B3FE4 59% 100%)"></span>
-          <span class="ftext"><span class="fname-row"><span class="fname">Grape Rush</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Grape-purple disc</span></span>
+          <span class="ftext"><span class="fname-row"><span class="fname">Grape Purple</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Grape-purple disc</span></span>
           <span class="go" aria-hidden="true">→</span>
         </button>
-        <button class="flav" data-name="Mint Pop" data-disc="#2ED3A6" data-inner="#FFFDF7" data-outline="#0E7A5F" data-tint="#2ED3A6" data-desc="Demo placeholder shown in mint green. Final flavour details to be confirmed." aria-pressed="false" aria-label="Mint Pop, demo placeholder">
+        <button class="flav" data-name="Mint Green" data-disc="#2ED3A6" data-inner="#FFFDF7" data-outline="#0E7A5F" data-tint="#2ED3A6" data-desc="Demo placeholder shown in mint green. Brand colour demo only — not a product for sale." aria-pressed="false" aria-label="Mint Green, demo placeholder">
           <span class="swatch" aria-hidden="true" style="background:radial-gradient(circle,#FFFDF7 0 52%,#14100F 53% 58%,#2ED3A6 59% 100%)"></span>
-          <span class="ftext"><span class="fname-row"><span class="fname">Mint Pop</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Mint-green disc</span></span>
+          <span class="ftext"><span class="fname-row"><span class="fname">Mint Green</span><span class="demo-tag">DEMO</span></span><span class="fnote">Demo placeholder · Mint-green disc</span></span>
           <span class="go" aria-hidden="true">→</span>
         </button>
       </div>
@@ -291,7 +356,7 @@
     <div class="play-controls">
       <div class="play-btns">
         <button class="pbtn b1" id="btnSpin">↻ Full spin</button>
-        <button class="pbtn b2" id="btnBurst">✦ Berry burst</button>
+        <button class="pbtn b2" id="btnBurst">✦ Pop burst</button>
         <button class="pbtn b3" id="btnRing" aria-pressed="false">Ring: turbo</button>
         <button class="pbtn b4" id="btnBounce">Big bounce</button>
       </div>
@@ -300,20 +365,20 @@
   </div>
 </section>
 
-<!-- WHY POPBERY / HOW IT POPS -->
+<!-- WHY POPBERY — agency approach; generic, no invented claims/results -->
 <section class="why" id="why" aria-labelledby="why-title">
   <div class="wrap">
-    <span class="kicker">Why Popbery · How it pops</span>
-    <h2 class="big" id="why-title">Small berry.<br /><span class="hl">Big pop.</span></h2>
-    <p class="lede">No fuss, no long story — just three little steps from first hello to full smile.</p>
+    <span class="kicker">Why Popbery</span>
+    <h2 class="big" id="why-title">Why Popbery.</h2>
+    <p class="lede">Three things shape how Popbery works — no claims, just the approach.</p>
     <div class="why-grid">
       <article class="why-card w-one">
         <div class="why-top">
           <span class="why-num" aria-hidden="true">1</span>
           <svg class="why-icon" width="52" height="52" viewBox="0 0 54 54" aria-hidden="true"><circle cx="22" cy="32" r="16" fill="#FF0A6B" stroke="#14100F" stroke-width="3.5"/><circle cx="38" cy="22" r="11" fill="#FFFDF7" stroke="#14100F" stroke-width="3.5"/><path d="M26 12 Q30 4 38 5 Q34 12 28 15 Z" fill="#2ED3A6" stroke="#14100F" stroke-width="3"/></svg>
         </div>
-        <h3>Spot the pink</h3>
-        <p>Hot pink, lemon yellow and lavender, all flat and loud. Popbery is made to be spotted first and remembered after.</p>
+        <h3>Bold and simple</h3>
+        <p>Flat colour, thick outlines and plain words. Work that is easy to spot and easy to understand.</p>
         <span class="why-arrow" aria-hidden="true">→</span>
       </article>
       <article class="why-card w-two">
@@ -321,8 +386,8 @@
           <span class="why-num" aria-hidden="true">2</span>
           <svg class="why-icon" width="52" height="52" viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3 L28 17 L43 17 L31 26 L35 41 L23 32 L11 41 L15 26 L3 17 L18 17 Z" fill="#FFD91A" stroke="#14100F" stroke-width="3" stroke-linejoin="round"/></svg>
         </div>
-        <h3>Feel the pop</h3>
-        <p>One bright burst, thick ink outlines and a mascot mid-wave. A small moment, turned all the way up.</p>
+        <h3>Made to be noticed</h3>
+        <p>Every piece is built to stand out — bright, direct and hard to scroll past.</p>
         <span class="why-arrow" aria-hidden="true">→</span>
       </article>
       <article class="why-card w-three">
@@ -330,8 +395,8 @@
           <span class="why-num" aria-hidden="true">3</span>
           <svg class="why-icon" width="52" height="52" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="#FF0A6B" stroke="#14100F" stroke-width="3.5"/><circle cx="19" cy="23" r="3.2" fill="#14100F"/><circle cx="35" cy="23" r="3.2" fill="#14100F"/><path d="M16 32 Q27 42 38 32" fill="none" stroke="#14100F" stroke-width="3.5" stroke-linecap="round"/></svg>
         </div>
-        <h3>Pass the smile</h3>
-        <p>The wave is contagious in the best way — say hello back, and pass that cheerful energy along.</p>
+        <h3>Built around the brand</h3>
+        <p>The mascot, the colours and the words all come from the same identity, so everything feels like Popbery.</p>
       </article>
     </div>
   </div>
@@ -339,29 +404,29 @@
 
 <!-- BIG WORD -->
 <div class="bigword" id="bigword">
-  <h2 class="word" id="bigWordText">STAY <span class="p">POP</span><span class="y">PIN'</span></h2>
-  <p>Scroll through and the words grow with you — that is the whole Popbery idea. Small berry, big energy, impossible to miss.</p>
+  <h2 class="word" id="bigWordText">LET'S <span class="p">MAKE</span> IT <span class="y">POP</span></h2>
+  <p>Scroll through and the words grow with you — that is the Popbery idea. Bold, bright and impossible to miss.</p>
 </div>
 
-<!-- CTA / GET POPBERY — placeholders only, nothing invented -->
+<!-- CONTACT / START A PROJECT — placeholders only, nothing invented -->
 <section class="get" id="contact" aria-labelledby="get-title">
   <div class="wrap">
     <div class="get-head">
       <div>
-        <span class="kicker">Get Popbery · Contact</span>
-        <h2 class="big" id="get-title">Ready to get<br /><span class="hl">Popbery?</span></h2>
-        <p class="lede">Ordering and contact details are still to be confirmed. When they are ready, this is where you will find them.</p>
+        <span class="kicker">Start a project · Contact</span>
+        <h2 class="big" id="get-title">Work with <br /><span class="hl">Popbery.</span></h2>
+        <p class="lede">Details to be confirmed after the client meeting. When they are ready, this is where you will find them.</p>
       </div>
       <div class="get-action">
-        <a class="get-cta" href="#get-options">Get Popbery <span class="cta-arrow" aria-hidden="true">↓</span></a>
+        <a class="get-cta" href="#get-options">Start a project <span class="cta-arrow" aria-hidden="true">↓</span></a>
         <p class="get-availability">
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21Z" fill="#FF0A6B" stroke="#14100F" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.4" fill="#FFFDF7" stroke="#14100F" stroke-width="1.8"/></svg>
-          <span>City &amp; availability — to be confirmed</span>
+          <span>Details to be confirmed after the client meeting</span>
         </p>
       </div>
     </div>
 
-    <ul class="get-grid" id="get-options" aria-label="Ways to get Popbery, all to be confirmed">
+    <ul class="get-grid" id="get-options" aria-label="Ways to contact Popbery, all to be confirmed">
       <li class="get-card g-whatsapp">
         <span class="get-icon" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z" fill="#FFFDF7" stroke="#14100F" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.8 8.6c.3-.7 1.3-.7 1.6 0l.5 1.2c.1.4 0 .8-.3 1.1.6 1.2 1.5 2.1 2.7 2.7.3-.3.7-.4 1.1-.3l1.2.5c.7.3.7 1.3 0 1.6-3.6 1.7-8.5-3.2-6.8-6.8Z" fill="#14100F"/></svg>
@@ -390,36 +455,36 @@
         <span class="get-icon" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 8.5 6.2 4h11.6L19 8.5" fill="#FFFDF7" stroke="#14100F" stroke-width="1.9" stroke-linejoin="round"/><path d="M4.5 8.5h15V20h-15Z" fill="#FFFDF7" stroke="#14100F" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.5 20v-5.5h5V20" fill="none" stroke="#14100F" stroke-width="1.9" stroke-linejoin="round"/></svg>
         </span>
-        <h3>Store link</h3>
-        <p>Shop link to be confirmed.</p>
+        <h3>Website</h3>
+        <p>Website address to be confirmed.</p>
         <span class="tbc-badge">To be confirmed</span>
       </li>
     </ul>
   </div>
 </section>
 
-<!-- FAQ — generic questions only; no invented facts -->
+<!-- FAQ — agency questions only; no invented facts -->
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
     <span class="kicker">FAQ · Good to know</span>
-    <h2 class="big" id="faq-title">Questions?<br /><span class="hl">Quick answers.</span></h2>
+    <h2 class="big" id="faq-title">Questions? <br /><span class="hl">Quick answers.</span></h2>
     <p class="lede">A few honest answers while the final details are being confirmed.</p>
     <div class="faq-list">
       <details class="faq-item f-one">
-        <summary><span class="faq-num" aria-hidden="true">1</span><span class="faq-q">What is Popbery?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
-        <p class="faq-a">Popbery is a bright, bold, berry-pink brand world built around its hot-pink waving mascot. Final product details are still to be confirmed.</p>
+        <summary><span class="faq-num" aria-hidden="true">1</span><span class="faq-q">What does Popbery do?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+        <p class="faq-a">Popbery is a marketing agency. It works in branding, social media, campaigns and content. The details of each service are still to be confirmed after the client meeting.</p>
       </details>
       <details class="faq-item f-two">
-        <summary><span class="faq-num" aria-hidden="true">2</span><span class="faq-q">Are the flavours on this page final?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
-        <p class="faq-a">No — the four flavour names and colours shown here are demo placeholders for design only. Final flavours are to be confirmed.</p>
+        <summary><span class="faq-num" aria-hidden="true">2</span><span class="faq-q">What services are offered?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+        <p class="faq-a">Branding, Social Media, Campaigns and Content. What each one includes is to be confirmed after the client meeting — see the Services section above.</p>
       </details>
       <details class="faq-item f-three">
-        <summary><span class="faq-num" aria-hidden="true">3</span><span class="faq-q">How can I contact Popbery?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
-        <p class="faq-a">Contact details are still to be confirmed. When they are ready, you will find them in the Get Popbery section above.</p>
+        <summary><span class="faq-num" aria-hidden="true">3</span><span class="faq-q">How do we start a project?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+        <p class="faq-a">Start with a meeting to talk about the brand and what it needs, then a plan, then the work, then launch. How to get in touch is still to be confirmed — see the Start a project section above.</p>
       </details>
       <details class="faq-item f-four">
-        <summary><span class="faq-num" aria-hidden="true">4</span><span class="faq-q">Where is Popbery available?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
-        <p class="faq-a">City and availability are still to be confirmed, so there is nothing to order from this page just yet.</p>
+        <summary><span class="faq-num" aria-hidden="true">4</span><span class="faq-q">How do we contact you?</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+        <p class="faq-a">Contact details are still to be confirmed. When they are ready, you will find them in the Start a project section above.</p>
       </details>
     </div>
   </div>
@@ -427,7 +492,7 @@
 
 </main>
 
-<!-- FOOTER — real social / shop / contact links to be added once confirmed -->
+<!-- FOOTER — real social / website / contact links to be added once confirmed -->
 <footer aria-label="Footer">
   <div class="wrap">
     <div class="foot-brand">
@@ -436,7 +501,7 @@
       </div>
       <div class="foot-wordmark">
         <p class="foot-mega">POPBERY</p>
-        <p class="foot-tagline">The berry that pops back.</p>
+        <p class="foot-tagline">A marketing agency that pops.</p>
       </div>
     </div>
 
@@ -446,7 +511,10 @@
         <ul>
           <li><a href="#top">Home<span class="arrow" aria-hidden="true">→</span></a></li>
           <li><a href="#about">About<span class="arrow" aria-hidden="true">→</span></a></li>
-          <li><a href="#flavours">Flavours<span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a href="#services">Services<span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a href="#work">Work<span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a href="#process">Process<span class="arrow" aria-hidden="true">→</span></a></li>
+          <li><a href="#flavours">Brand flavours<span class="arrow" aria-hidden="true">→</span></a></li>
           <li><a href="#play">Play<span class="arrow" aria-hidden="true">→</span></a></li>
           <li><a href="#why">Why Popbery<span class="arrow" aria-hidden="true">→</span></a></li>
           <li><a href="#contact">Contact<span class="arrow" aria-hidden="true">→</span></a></li>
@@ -456,14 +524,14 @@
 
       <div class="foot-links-card">
         <p class="foot-heading">Real links, soon</p>
-        <p>Social, shop and contact links will appear here once the brand confirms them. Nothing here is a live link yet.</p>
+        <p>Social, website and contact links will appear here once the agency confirms them. Nothing here is a live link yet.</p>
         <span class="tbc-badge">To be confirmed</span>
       </div>
     </div>
 
     <div class="foot-bottom">
       <p class="foot-small">© 2026 Popbery. All rights reserved.
-        <span class="foot-art">Mascot artwork as supplied by the brand.</span>
+        <span class="foot-art">Mascot artwork as supplied by the agency.</span>
       </p>
       <button class="foot-btn" id="btnTop">↑ Back to the top — and pop her again</button>
     </div>
