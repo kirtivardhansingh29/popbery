@@ -1,0 +1,1513 @@
+  /* Self-hosted fonts (latin subsets, font-display:swap — no external,
+     render-blocking font requests). Anton = condensed display, Archivo = body. */
+  @font-face{
+    font-family:"Anton";font-style:normal;font-weight:400;font-display:swap;
+    src:url("assets/fonts/anton-latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face{
+    font-family:"Archivo";font-style:normal;font-weight:400 700;font-display:swap;
+    src:url("assets/fonts/archivo-latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  :root{
+    --display:"Anton","Archivo Narrow","Arial Narrow",system-ui,sans-serif;
+    --pink:#FF0A6B;
+    --pink-deep:#D9005B;
+    --pink-soft:#FF7EB0;
+    --yellow:#FFD91A;
+    --yellow-soft:#FFE93D;
+    --lav:#CDC2FF;
+    --lav-deep:#B7A6FF;
+    --ink:#14100F;
+    --cream:#FFF6E9;
+    --paper:#FFFDF7;
+    --mint:#2ED3A6;
+    --grape:#7B3FE4;
+    --hero-bg:var(--lav);
+    --zoom:1;
+    --mascot-y:0px;
+    --mascot-scale:1;
+    --ring-speed:12s;
+    /* Area 6 micro-interactions: one easing system for every control.
+       --ease-out matches the flavour cross-fade / Playground settle
+       curve, --ease-spring is the swatch/pop overshoot. Presses run
+       at --dur-press (near-instant), hovers lift at --dur-hover and
+       colour/state changes settle at --dur-state. */
+    --ease-out:cubic-bezier(.22,1,.36,1);
+    --ease-spring:cubic-bezier(.2,1.6,.3,1);
+    --dur-press:80ms;
+    --dur-hover:160ms;
+    --dur-state:220ms;
+    /* hero parallax: --px/--py are eased mouse offsets (-.5..5) set from
+       JS, --scroll-p is eased scroll progress for mobile depth */
+    --px:0;
+    --py:0;
+    --scroll-p:0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --lav:#4A3D8F;
+      --lav-deep:#5D4DB0;
+      --cream:#1D1830;
+      --paper:#17131F;
+      --ink:#FFF6E9;
+    }
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;background:var(--lav);}
+  body{
+    margin:0;
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-synthesis:none;
+    background:var(--paper);
+    color:var(--ink);
+    /* clip (where supported) stops sideways scroll without creating a
+       scroll container, so the sticky hero stage keeps pinning cleanly */
+    overflow-x:hidden;
+    overflow-x:clip;
+  }
+  h1,h2,h3,.display{font-family:var(--display);}
+  button{font-family:inherit;cursor:pointer;min-height:44px;}
+  a{min-height:44px;display:inline-flex;align-items:center;}
+  button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  img{max-width:100%;}
+
+  /* ---------- site nav (desktop + mobile) ---------- */
+  .topbar{
+    position:fixed;inset:0 0 auto 0;z-index:80;
+    display:flex;align-items:center;
+    padding:10px 18px;gap:12px;
+    background:#FFFDF7;border-bottom:3.5px solid #14100F;
+  }
+  .wordmark{
+    font-family:var(--display);font-weight:400;
+    font-size:clamp(26px,3.4vw,34px);letter-spacing:.03em;
+    color:#14100F;text-decoration:none;line-height:1;flex:none;
+    display:inline-flex;align-items:center;min-height:48px;
+    padding:4px 6px;
+    transition:transform var(--dur-hover) var(--ease-out);
+  }
+  .wordmark:hover{transform:translateY(-1px);}
+  .wordmark:active{transform:translateY(1px) scale(.97);}
+  .wordmark span{color:var(--pink-deep);}
+  .topnav{display:flex;gap:8px;align-items:center;margin-left:auto;}
+  .topnav a{
+    text-decoration:none;color:#14100F;font-weight:700;font-size:14px;
+    letter-spacing:.09em;text-transform:uppercase;
+    border-radius:999px;
+    padding:8px 16px;min-height:48px;
+    transition:background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out),transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .topnav a:hover{background:var(--yellow);color:#14100F;transform:translateY(-2px) rotate(-1deg);}
+  .topnav a:active{transform:translateY(1px) scale(.96);}
+  .topnav a.cta{background:var(--pink-deep);color:#fff;border:3px solid #14100F;box-shadow:3px 3px 0 #14100F;}
+  .topnav a.cta:hover{background:var(--pink-deep);color:#fff;box-shadow:5px 5px 0 #14100F;}
+  .topnav a.cta:active{box-shadow:1px 1px 0 #14100F;}
+  .topnav a.active{background:var(--yellow);color:#14100F;}
+  .topnav a.cta.active{background:var(--yellow);color:#14100F;}
+  .nav-actions{display:flex;gap:8px;align-items:center;flex:none;margin-left:4px;}
+  /* sound toggle: always visible in the fixed nav, mobile + PC */
+  .sound-btn{
+    font-family:var(--display);font-weight:800;font-size:15px;
+    background:#14100F;color:var(--yellow);border:3px solid #14100F;
+    border-radius:999px;padding:8px 16px;min-height:48px;
+    display:inline-flex;align-items:center;gap:6px;
+    box-shadow:4px 4px 0 rgba(20,16,15,.35);
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
+  }
+  .sound-btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(20,16,15,.35);}
+  .sound-btn[aria-pressed="true"]{background:var(--yellow);color:#14100F;}
+  .sound-btn .note{display:inline-block;}
+  .sound-btn[aria-pressed="true"] .note{animation:noteBounce .55s ease-in-out infinite alternate;}
+  @keyframes noteBounce{
+    from{transform:translateY(1px) rotate(-9deg) scale(1);}
+    to{transform:translateY(-3px) rotate(9deg) scale(1.22);}
+  }
+  .sound-btn:active{transform:translate(2px,2px) scale(.96);box-shadow:1px 1px 0 rgba(20,16,15,.35);}
+  /* hamburger (mobile / tablet) */
+  .menu-btn{
+    display:none;width:48px;height:48px;min-height:48px;flex:none;
+    background:#FFFDF7;border:3px solid #14100F;border-radius:50%;
+    box-shadow:3px 3px 0 #14100F;padding:0;
+    flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out);
+  }
+  @media (hover:hover) and (pointer:fine){ .menu-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #14100F;} }
+  .menu-btn:active{transform:translate(2px,2px) scale(.94);box-shadow:1px 1px 0 var(--ink);}
+  .menu-btn .bar{
+    display:block;width:20px;height:3px;border-radius:3px;background:#14100F;
+    transition:transform var(--dur-state) var(--ease-out),opacity var(--dur-hover) var(--ease-out);
+  }
+  .menu-btn[aria-expanded="true"]{background:var(--yellow);}
+  .menu-btn[aria-expanded="true"] .bar{background:#14100F;}
+  .menu-btn[aria-expanded="true"] .bar:nth-child(1){transform:translateY(8px) rotate(45deg);}
+  .menu-btn[aria-expanded="true"] .bar:nth-child(2){opacity:0;}
+  .menu-btn[aria-expanded="true"] .bar:nth-child(3){transform:translateY(-8px) rotate(-45deg);}
+  /* mobile menu panel */
+  .mobile-menu{
+    display:none;
+    position:fixed;top:76px;left:12px;right:12px;z-index:79;
+    background:var(--paper);border:3.5px solid var(--ink);border-radius:24px;
+    box-shadow:8px 8px 0 var(--ink);padding:10px;
+    transform-origin:top right;
+  }
+  .mobile-menu.open{display:block;animation:menuIn var(--dur-state) var(--ease-out);}
+  @keyframes menuIn{
+    from{opacity:0;transform:translateY(-10px) scale(.985);}
+    to{opacity:1;transform:none;}
+  }
+  .mobile-menu a{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:54px;padding:10px 14px;border-radius:16px;
+    text-decoration:none;color:var(--ink);
+    font-family:var(--display);font-weight:800;font-size:22px;
+    transition:background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out),transform var(--dur-hover) var(--ease-out);
+  }
+  .mobile-menu a + a{border-top:2px solid var(--lav);}
+  .mobile-menu a:hover,.mobile-menu a:active{background:var(--yellow);color:#14100F;}
+  .mobile-menu a:active{transform:scale(.985);}
+  .mobile-menu a.active{background:var(--pink-deep);color:#fff;}
+  .mobile-menu a .arrow{font-size:19px;flex:none;transition:transform var(--dur-hover) var(--ease-out);}
+  @media (hover:hover) and (pointer:fine){ .mobile-menu a:hover .arrow{transform:translateX(4px);} }
+  section[id],footer[id]{scroll-margin-top:88px;}
+  @media (max-width:920px){
+    .topnav{display:none;}
+    .menu-btn{display:inline-flex;}
+    .nav-actions{margin-left:auto;}
+    .topbar{padding:10px 12px;gap:8px;}
+  }
+  @media (min-width:921px){ .mobile-menu{display:none;} }
+  @media (max-width:640px){
+    .sound-btn{font-size:14px;padding:8px 12px;}
+    .sound-btn .sound-word{display:none;}
+  }
+
+  /* ---------- hero scroll-zoom stage ---------- */
+  .hero-scroll{height:210vh;position:relative;background:var(--hero-bg);}
+  .hero{
+    position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+    background:var(--hero-bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding-top:clamp(78px,9vh,96px);padding-bottom:96px;
+  }
+  /* headline stacked ABOVE the mascot/ring in flow — the mascot can never
+     cover the letters; z-index also keeps the scroll-zoomed headline on top */
+  .hero-headline{
+    position:relative;flex:none;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;pointer-events:none;z-index:5;
+    text-align:center;padding:0 8px;
+    transform:translate(calc(var(--px) * 4px),var(--head-y,0px));
+  }
+  /* particle canvases: bg holds the particle P + orbit + drifting
+     debris BEHIND the stage/headline (never over text or the mascot's
+     face); fg holds tap bursts + pointer trail above the stage but
+     below the headline. Both are inert decoration. */
+  .particle-canvas{
+    position:absolute;inset:0;width:100%;height:100%;
+    pointer-events:none;display:block;
+  }
+  .particle-bg{z-index:1;opacity:var(--fade,1);}
+  .particle-fg{z-index:4;}
+  .hero-eyebrow{
+    display:inline-block;margin:0 0 14px;
+    font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    color:#14100F;background:var(--yellow);
+    border:2.5px solid #14100F;border-radius:999px;
+    padding:7px 14px;box-shadow:3px 3px 0 #14100F;
+    opacity:var(--fade,1);
+  }
+  /* soft settle-in, no overshoot and no fade — the headline stays
+     fully legible from the first frame */
+  .hero-headline{animation:headIn .7s cubic-bezier(.22,1,.36,1) backwards;}
+  @keyframes headIn{
+    from{transform:translateY(-14px) scale(.985);}
+    to{transform:none;}
+  }
+  .hero-eyebrow{animation:eyebrowWiggle 2.6s ease-in-out .9s infinite backwards;}
+  @keyframes eyebrowWiggle{
+    0%,100%{transform:rotate(-2deg) translateY(0);}
+    50%{transform:rotate(2deg) translateY(-4px);}
+  }
+  /* Base size is capped so the 1.6x scroll-zoom still fits the viewport
+     width at every aspect ratio — zoomed POPBERY never clips. */
+  .hero-headline .mega{
+    font-weight:400;line-height:.92;letter-spacing:.015em;margin:0;
+    font-size:min(18.5vw,27vh,360px);
+    color:var(--yellow);
+    -webkit-text-stroke:3px var(--ink);
+    text-shadow:8px 8px 0 var(--ink);
+    transform:scale(var(--zoom));
+    will-change:transform;
+    white-space:nowrap;
+  }
+  /* Headline letters, three composed layers so no motion ever fights
+     another (a transform swap would jump):
+       .ltr      — staggered entrance dance on load, soft ease-out,
+                   small rise + tilt settling to rest, never faded
+       .ltr-wave — slow, gentle idle wave travelling across the word
+       .ltr-pop  — hover (desktop) / tap (mobile) lift + tilt, eased
+                   by transition; JS ripples it to the neighbours
+     --i is each letter's index, set inline. */
+  .hero-headline .mega{pointer-events:auto;touch-action:pan-y;}
+  .mega .ltr{
+    display:inline-block;transform-origin:50% 90%;will-change:transform;
+    animation:letterIn .95s cubic-bezier(.22,1,.36,1) calc(60ms + var(--i) * 70ms) backwards;
+  }
+  @keyframes letterIn{
+    0%{transform:translateY(.14em) rotate(-3.5deg) scale(.96);}
+    55%{transform:translateY(-.035em) rotate(1.2deg) scale(1.01);}
+    100%{transform:translateY(0) rotate(0deg) scale(1);}
+  }
+  .mega .ltr-wave{
+    display:inline-block;transform-origin:50% 85%;will-change:transform;
+    animation:letterWave 3.8s cubic-bezier(.45,0,.55,1) calc(var(--i) * -.22s) infinite;
+  }
+  @keyframes letterWave{
+    0%,100%{transform:translateY(0) rotate(-.9deg);}
+    50%{transform:translateY(-.032em) rotate(.9deg);}
+  }
+  .mega .ltr-pop{
+    display:inline-block;transform-origin:50% 85%;will-change:transform;
+    transition:transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  /* second headline line sits below the mascot, in its own clear band */
+  .mega2{
+    font-family:var(--display);font-weight:400;line-height:.95;letter-spacing:.03em;
+    font-size:min(4.6vw,5.5vh,56px);
+    color:#fff;-webkit-text-stroke:2px #14100F;
+    text-shadow:4px 4px 0 #14100F;
+    transform:translateX(calc(var(--px) * 6px)) scale(calc(var(--zoom) * .92));
+    will-change:transform;
+    margin:14px 0 0;position:relative;z-index:5;text-align:center;
+    white-space:nowrap;pointer-events:none;
+  }
+  /* flying deco — Area 4: each of the 9 berries/stars/planes flies
+     its OWN path (flyPath1..9): irregular waypoint spacing so speed
+     surges and lingers instead of running on rails, its own vertical
+     wander, rotation range and scale breathing, plus its own inner
+     wobble type/period/phase on the svg. Depth (--depth, set inline)
+     drives parallax: near flyers (big, opaque, shadowed) shift most
+     against mouse/scroll, far flyers (small, softer) barely move.
+     z-index 2 keeps every flyer BEHIND the stage (3) and headline
+     (5), so one can never cover the mascot's face or the letters.
+     Negative delays: all 9 are already mid-flight, spread across
+     the hero, in the first frame. */
+  .deco{position:absolute;z-index:2;pointer-events:none;left:0;will-change:transform;
+    opacity:calc(var(--fade,1) * var(--fly-o,1));
+    margin-left:calc(var(--px) * var(--depth,16) * -1px);
+    margin-top:calc(var(--py) * var(--depth,16) * -.66px + var(--scroll-p) * var(--depth,16) * -1.35px);}
+  /* inner wobble: type by class, period/phase inline per flyer */
+  .deco svg{display:block;will-change:transform;
+    animation-duration:var(--wob-dur,3.4s);
+    animation-delay:var(--wob-delay,0s);
+    animation-iteration-count:infinite;}
+  .deco.wob-rock svg{animation-name:wobRock;animation-timing-function:ease-in-out;}
+  .deco.wob-bob svg{animation-name:wobBob;animation-timing-function:ease-in-out;}
+  .deco.wob-bank svg{animation-name:wobBank;animation-timing-function:ease-in-out;}
+  .deco.wob-spin svg{animation-name:wobSpin;animation-timing-function:linear;}
+  .deco.wob-spin-rev svg{animation-name:wobSpinRev;animation-timing-function:linear;}
+  @keyframes wobRock{
+    0%,100%{transform:rotate(-13deg) translateY(2px);}
+    35%{transform:rotate(6deg) translateY(-7px);}
+    68%{transform:rotate(13deg) translateY(-2px);}
+  }
+  @keyframes wobBob{
+    0%,100%{transform:translateY(3px) rotate(-6deg) scale(1.05,.95);}
+    45%{transform:translateY(-10px) rotate(5deg) scale(.96,1.05);}
+    72%{transform:translateY(-3px) rotate(9deg) scale(1,1);}
+  }
+  @keyframes wobBank{
+    0%,100%{transform:rotate(-7deg) translate(0,3px) scaleY(.94);}
+    40%{transform:rotate(4deg) translate(4px,-6px) scaleY(1);}
+    75%{transform:rotate(10deg) translate(-3px,-1px) scaleY(.9);}
+  }
+  @keyframes wobSpin{
+    0%{transform:rotate(0deg) scale(1);}
+    50%{transform:rotate(180deg) scale(1.14);}
+    100%{transform:rotate(360deg) scale(1);}
+  }
+  @keyframes wobSpinRev{
+    0%{transform:rotate(0deg) scale(1.1);}
+    50%{transform:rotate(-180deg) scale(.92);}
+    100%{transform:rotate(-360deg) scale(1.1);}
+  }
+  /* one path per flyer; duration/delay/depth are inline per element */
+  .deco.d1{animation:flyPath1 linear infinite;}
+  .deco.d2{animation:flyPath2 linear infinite;}
+  .deco.d3{animation:flyPath3 linear infinite;}
+  .deco.d4{animation:flyPath4 linear infinite;}
+  .deco.d5{animation:flyPath5 linear infinite;}
+  .deco.d6{animation:flyPath6 linear infinite;}
+  .deco.d7{animation:flyPath7 linear infinite;}
+  .deco.d8{animation:flyPath8 linear infinite;}
+  .deco.d9{animation:flyPath9 linear infinite;}
+  /* d1 near berry, rightward: deep swoops, wide tilt, grows as it nears */
+  @keyframes flyPath1{
+    0%{transform:translate(-14vw,2vh) rotate(-14deg) scale(.94);animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    13%{transform:translate(7vw,-5.5vh) rotate(9deg) scale(1.02);animation-timing-function:cubic-bezier(.5,0,.7,.4);}
+    29%{transform:translate(24vw,3.5vh) rotate(-8deg) scale(1.1);animation-timing-function:cubic-bezier(.25,.7,.35,1);}
+    47%{transform:translate(47vw,-6.5vh) rotate(13deg) scale(1.04);}
+    58%{transform:translate(60vw,1vh) rotate(-4deg) scale(.97);animation-timing-function:cubic-bezier(.4,0,.6,1);}
+    76%{transform:translate(85vw,-4vh) rotate(10deg) scale(1.08);}
+    100%{transform:translate(116vw,2.5vh) rotate(-12deg) scale(.95);}
+  }
+  /* d2 mid star, leftward: shallow lazy arcs, gentle counter-tilt */
+  @keyframes flyPath2{
+    0%{transform:translate(116vw,-1vh) rotate(10deg) scale(1);}
+    18%{transform:translate(90vw,3vh) rotate(-6deg) scale(.94);animation-timing-function:cubic-bezier(.35,.65,.4,1);}
+    36%{transform:translate(68vw,-3.5vh) rotate(8deg) scale(1.06);}
+    55%{transform:translate(47vw,2vh) rotate(-10deg) scale(.98);animation-timing-function:cubic-bezier(.5,0,.65,.5);}
+    71%{transform:translate(28vw,-2.5vh) rotate(5deg) scale(1.04);}
+    88%{transform:translate(8vw,3.5vh) rotate(-7deg) scale(.95);}
+    100%{transform:translate(-14vw,-1vh) rotate(9deg) scale(1);}
+  }
+  /* d3 near plane, rightward + fast: climbs, dips, banks hard */
+  @keyframes flyPath3{
+    0%{transform:translate(-16vw,5vh) rotate(6deg) scale(.92);animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    16%{transform:translate(12vw,-4vh) rotate(-9deg) scale(1.03);}
+    31%{transform:translate(31vw,2.5vh) rotate(4deg) scale(1.12);animation-timing-function:cubic-bezier(.55,0,.7,.45);}
+    52%{transform:translate(58vw,-7vh) rotate(-12deg) scale(1.05);}
+    66%{transform:translate(73vw,-1vh) rotate(7deg) scale(.98);animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    84%{transform:translate(97vw,-5vh) rotate(-8deg) scale(1.06);}
+    100%{transform:translate(118vw,3vh) rotate(5deg) scale(.94);}
+  }
+  /* d4 mid berry, leftward: bouncy hops, squashy scale rhythm */
+  @keyframes flyPath4{
+    0%{transform:translate(116vw,3vh) rotate(-9deg) scale(1.02);}
+    14%{transform:translate(96vw,-4.5vh) rotate(11deg) scale(.95);animation-timing-function:cubic-bezier(.4,0,.55,1);}
+    33%{transform:translate(74vw,4vh) rotate(-13deg) scale(1.07);}
+    49%{transform:translate(56vw,-3vh) rotate(7deg) scale(.96);animation-timing-function:cubic-bezier(.25,.75,.35,1);}
+    68%{transform:translate(33vw,5vh) rotate(-10deg) scale(1.05);}
+    85%{transform:translate(13vw,-4vh) rotate(12deg) scale(.97);}
+    100%{transform:translate(-14vw,2vh) rotate(-8deg) scale(1.02);}
+  }
+  /* d5 far star, rightward + slow: tiny wander, barely tilts */
+  @keyframes flyPath5{
+    0%{transform:translate(-12vw,0) rotate(-4deg) scale(.97);}
+    22%{transform:translate(18vw,-2vh) rotate(3deg) scale(1.02);animation-timing-function:cubic-bezier(.45,.1,.55,.9);}
+    44%{transform:translate(45vw,1.5vh) rotate(-3deg) scale(.99);}
+    63%{transform:translate(67vw,-2.5vh) rotate(4deg) scale(1.03);animation-timing-function:cubic-bezier(.4,.2,.6,.8);}
+    82%{transform:translate(92vw,1vh) rotate(-2deg) scale(.98);}
+    100%{transform:translate(114vw,-1vh) rotate(3deg) scale(1);}
+  }
+  /* d6 far-mid berry, leftward: long low swells along the bottom */
+  @keyframes flyPath6{
+    0%{transform:translate(115vw,1vh) rotate(7deg) scale(1);}
+    20%{transform:translate(88vw,-3vh) rotate(-5deg) scale(1.05);animation-timing-function:cubic-bezier(.3,.65,.45,1);}
+    41%{transform:translate(61vw,2.5vh) rotate(9deg) scale(.96);}
+    59%{transform:translate(42vw,-2vh) rotate(-8deg) scale(1.03);animation-timing-function:cubic-bezier(.5,.05,.6,.95);}
+    79%{transform:translate(18vw,3vh) rotate(6deg) scale(.98);}
+    100%{transform:translate(-13vw,-1vh) rotate(-6deg) scale(1.01);}
+  }
+  /* d7 mid-near plane, rightward: high line, swooping dives */
+  @keyframes flyPath7{
+    0%{transform:translate(-15vw,-2vh) rotate(-5deg) scale(.95);}
+    15%{transform:translate(9vw,4.5vh) rotate(9deg) scale(1.04);animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    34%{transform:translate(35vw,-4.5vh) rotate(-11deg) scale(1.1);}
+    50%{transform:translate(52vw,3vh) rotate(6deg) scale(1);animation-timing-function:cubic-bezier(.55,0,.7,.4);}
+    70%{transform:translate(78vw,-5.5vh) rotate(-9deg) scale(1.07);}
+    87%{transform:translate(99vw,2vh) rotate(8deg) scale(.97);}
+    100%{transform:translate(117vw,-3vh) rotate(-6deg) scale(.96);}
+  }
+  /* d8 far star, leftward + slow: small drift, soft scale pulse */
+  @keyframes flyPath8{
+    0%{transform:translate(114vw,1.5vh) rotate(5deg) scale(1.02);}
+    24%{transform:translate(84vw,-1.5vh) rotate(-4deg) scale(.96);animation-timing-function:cubic-bezier(.45,.15,.55,.85);}
+    46%{transform:translate(56vw,2vh) rotate(6deg) scale(1.04);}
+    67%{transform:translate(31vw,-2vh) rotate(-5deg) scale(.97);animation-timing-function:cubic-bezier(.4,.2,.6,.8);}
+    86%{transform:translate(9vw,1.5vh) rotate(4deg) scale(1.01);}
+    100%{transform:translate(-12vw,-1vh) rotate(-4deg) scale(.99);}
+  }
+  /* d9 far berry, rightward + slowest: near-still hover-drift */
+  @keyframes flyPath9{
+    0%{transform:translate(-12vw,1vh) rotate(-6deg) scale(.98);}
+    26%{transform:translate(22vw,-1.5vh) rotate(4deg) scale(1.02);animation-timing-function:cubic-bezier(.5,.1,.5,.9);}
+    48%{transform:translate(49vw,2vh) rotate(-5deg) scale(.97);}
+    71%{transform:translate(76vw,-2vh) rotate(6deg) scale(1.03);animation-timing-function:cubic-bezier(.45,.2,.55,.8);}
+    100%{transform:translate(113vw,1vh) rotate(-5deg) scale(.99);}
+  }
+  /* in-place drift, still used by section deco */
+  .float-a{animation:drift 5.5s ease-in-out infinite;}
+  .float-b{animation:drift 7s ease-in-out infinite reverse;}
+  .float-c{animation:drift 4.6s ease-in-out infinite;}
+  @keyframes drift{
+    0%,100%{transform:translateY(0) rotate(-7deg);}
+    50%{transform:translateY(-26px) rotate(8deg);}
+  }
+  /* mascot stage */
+  .stage{
+    position:relative;z-index:3;flex:none;
+    width:min(36vh,360px,68vw);aspect-ratio:1/1;
+    transform:translate(calc(var(--px) * 12px),calc(var(--mascot-y) + var(--py) * 8px)) scale(var(--mascot-scale)) rotate(var(--mascot-rot,0deg));
+    will-change:transform;
+    /* mascot sits between the two headline lines; the ring keeps its own
+       clear band below POPBERY so no ring text crosses the letters.
+       Entrance uses fill backwards only, so the scroll transform above
+       takes over cleanly once it finishes. */
+    margin-top:8px;
+    animation:stageIn .95s cubic-bezier(.2,1.5,.3,1) .15s backwards;
+  }
+  @keyframes stageIn{
+    from{opacity:0;transform:translateY(46px) scale(.68) rotate(-7deg);}
+    to{opacity:1;transform:none;}
+  }
+  /* pulsing cream disc the mascot rides on — centre of the hero */
+  .stage::before{
+    content:"";position:absolute;inset:12.5%;border-radius:50%;z-index:0;
+    background:#FFF6E9;border:3.5px solid #14100F;
+    box-shadow:7px 7px 0 rgba(20,16,15,.55);
+    animation:discPulse 2.8s ease-in-out infinite;
+  }
+  @keyframes discPulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.045);}
+  }
+  /* second orbit: a slower dashed circle counter-rotating against the
+     12s text ring (20s/turn the other way). It sits in its own clear
+     band — inset 9% puts it between the cream disc (inset 12.5%) and
+     the inner edge of the ring letters (~inset 5.5%), so it never
+     crosses the headline, the ring text or the mascot's face. */
+  .stage::after{
+    content:"";position:absolute;inset:9%;border-radius:50%;z-index:0;
+    border:3.5px dashed rgba(20,16,15,.62);
+    animation:spinrev 20s linear infinite;
+    will-change:transform;
+  }
+  @media (prefers-color-scheme: dark){ .stage::after{border-color:rgba(255,246,233,.68);} }
+  .ring{
+    position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;
+    animation:spin var(--ring-speed) linear infinite;
+    will-change:transform;
+    /* ring sits at its own depth inside the stage (margin, because the
+       spin animation owns the transform) */
+    margin-left:calc(var(--px) * -7px);
+    margin-top:calc(var(--py) * -5px + var(--scroll-p) * -8px);
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .ring text{
+    font-family:var(--display);font-weight:800;
+    font-size:30px;letter-spacing:7px;fill:var(--ink);
+  }
+  .ring .dot{fill:var(--pink);}
+  .mascot-wrap{
+    position:absolute;inset:12%;z-index:2;
+    display:flex;align-items:center;justify-content:center;
+    animation:mascotFloat 3.6s ease-in-out infinite;
+  }
+  @keyframes mascotFloat{
+    0%,100%{transform:translateY(4px);}
+    50%{transform:translateY(-7px);}
+  }
+  .mascot-btn{
+    background:none;border:none;padding:0;min-height:0;
+    width:100%;height:100%;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform var(--dur-hover) var(--ease-spring);
+  }
+  @media (hover:hover) and (pointer:fine){ .mascot-btn:hover{transform:scale(1.015);} }
+  .mascot-btn:active{transform:scale(.96);}
+  /* soft ground shadow: sibling of the floating wrap (not inside it), so
+     it stays planted on the disc while the mascot bobs above it. Same
+     3.6s clock as mascotFloat, inverted — biggest/darkest when the bob
+     is low, smaller/fainter when she floats up. */
+  .mascot-shadow{
+    position:absolute;z-index:1;left:50%;bottom:15.5%;
+    width:54%;height:8%;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(20,16,15,.34) 0%,rgba(20,16,15,.17) 46%,rgba(20,16,15,0) 72%);
+    pointer-events:none;
+    animation:mascotShadow 3.6s ease-in-out infinite;
+    will-change:transform,opacity;
+  }
+  @keyframes mascotShadow{
+    0%,100%{transform:translateX(-50%) scale(1);opacity:.95;}
+    50%{transform:translateX(-50%) scale(.8);opacity:.52;}
+  }
+  /* alive layers — one wrapper per motion so blink, breathing and wave
+     compose instead of fighting over a single transform. Periods are
+     deliberately mismatched (4.6s / 3.2s / 4.1s / 3.6s bob) so the
+     combination never visibly loops. */
+  .mascot-breath,.mascot-wave,.mascot-blink{display:block;width:100%;will-change:transform;}
+  /* breathing: slow, gentle 1 -> 1.02, pivoting near the feet */
+  .mascot-breath{
+    transform-origin:50% 85%;
+    animation:mascotBreath 4.6s ease-in-out infinite;
+  }
+  @keyframes mascotBreath{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.02);}
+  }
+  /* wave: small -2deg..+2deg tilt oscillation pivoting at the feet so
+     the raised arm swings, then a still pause before the next wave —
+     never a constant spin, arm stays readable throughout */
+  .mascot-wave{
+    transform-origin:50% 88%;
+    animation:mascotWave 3.2s ease-in-out infinite;
+  }
+  @keyframes mascotWave{
+    0%{transform:rotate(0deg);}
+    10%{transform:rotate(-2deg);}
+    22%{transform:rotate(2deg);}
+    34%{transform:rotate(-2deg);}
+    46%{transform:rotate(2deg);}
+    58%,100%{transform:rotate(0deg);}
+  }
+  /* blink: a very brief, gentle vertical squash about the eye line
+     every ~4s — quick down and back, not a full-body squash */
+  .mascot-blink{
+    transform-origin:50% 28%;
+    animation:mascotBlink 4.1s ease-in-out infinite;
+  }
+  @keyframes mascotBlink{
+    0%,90%,96.5%,100%{transform:scale(1,1);}
+    93%{transform:scale(1.008,.94);}
+  }
+  .mascot-img{
+    width:100%;height:auto;display:block;
+    /* hop synced to the 3.6s float/shadow clock, with a slight weight
+       shift; tilt lives on .mascot-wave, scale on breath/blink, so the
+       click squash (WAAPI on this img) still overrides cleanly */
+    animation:mascotHop 3.6s ease-in-out infinite;
+    transform-origin:50% 88%;
+    will-change:transform;
+    pointer-events:none;
+  }
+  @keyframes mascotHop{
+    0%,100%{transform:translate(-3px,0);}
+    50%{transform:translate(3px,-13px);}
+  }
+  @keyframes waveBob{
+    0%,100%{transform:translate(-5px,0) rotate(-4deg) scale(1.02,.98);}
+    25%{transform:translate(0,-17px) rotate(1deg) scale(.99,1.02);}
+    50%{transform:translate(5px,-4px) rotate(4.5deg) scale(1.02,.98);}
+    75%{transform:translate(0,-19px) rotate(-1deg) scale(.98,1.03);}
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-3deg);}
+    50%{transform:translateY(-16px) rotate(3deg);}
+  }
+  .burst-bit{
+    position:absolute;z-index:5;border-radius:50%;
+    pointer-events:none;
+  }
+  .hero-foot{
+    position:absolute;left:0;right:0;bottom:0;z-index:4;
+    display:flex;flex-direction:column;align-items:center;gap:10px;
+    padding:0 16px 20px;text-align:center;
+    opacity:var(--fade,1);
+    animation:footIn .8s cubic-bezier(.2,1.4,.3,1) .55s backwards;
+  }
+  @keyframes footIn{
+    from{transform:translateY(28px);}
+    to{transform:none;}
+  }
+  .pop-chip{
+    font-weight:700;font-size:14px;color:#fff;background:#14100F;
+    border-radius:999px;padding:8px 16px;min-height:36px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .pop-chip b,.play-pop-chip b{display:inline-block;color:var(--yellow-soft);font-size:16px;}
+  .scroll-hint{
+    font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink);opacity:.75;
+    animation:hintbounce 1.8s ease-in-out infinite;
+  }
+  @keyframes hintbounce{0%,100%{transform:translateY(0);}50%{transform:translateY(5px);}}
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    background:#14100F;color:var(--yellow);
+    overflow:hidden;border-block:4px solid var(--ink);
+    padding:12px 0;position:relative;z-index:6;
+  }
+  @media (prefers-color-scheme: dark){ .marquee{border-block-color:var(--yellow);} }
+  .marquee-track{
+    display:flex;gap:0;width:max-content;
+    /* reserve the line height before JS fills the track: no shift */
+    min-height:1.15em;
+    animation:marquee 16s linear infinite;
+    will-change:transform;
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(20px,3.4vw,32px);letter-spacing:.02em;white-space:nowrap;
+  }
+  @keyframes marquee{to{transform:translate3d(-50%,0,0);}}
+  .marquee:hover .marquee-track{animation-play-state:paused;}
+  .marquee-track span{padding:0 14px;}
+  .marquee-track .alt{color:var(--pink-soft);}
+
+  /* ---------- sections ---------- */
+  section{padding:clamp(72px,10vw,132px) 20px;}
+  .wrap{max-width:1120px;margin:0 auto;}
+  .kicker{
+    display:inline-block;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    font-size:12px;background:var(--yellow);color:#14100F;
+    border:2.5px solid #14100F;box-shadow:3px 3px 0 #14100F;
+    padding:7px 14px;border-radius:999px;margin-bottom:20px;
+  }
+  h2.big{
+    font-size:clamp(46px,7.2vw,96px);line-height:.95;font-weight:400;
+    letter-spacing:.01em;text-transform:uppercase;margin:0 0 20px;
+  }
+  p.lede{font-size:clamp(17px,2.2vw,21px);line-height:1.55;max-width:56ch;margin:0;}
+
+  /* meet / about section */
+  .meet{background:var(--pink-deep);color:#fff;position:relative;overflow:hidden;}
+    .meet .wrap{position:relative;z-index:1;}
+  .meet-deco{position:absolute;z-index:0;pointer-events:none;opacity:.9;}
+  .meet-deco.md1{top:34px;right:4%;}
+  .meet-deco.md2{bottom:120px;left:2.5%;}
+  .meet-grid{
+    display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);
+    align-items:center;
+  }
+  @media (max-width:820px){ .meet-grid{grid-template-columns:1fr;} }
+  .meet h2.big{color:#fff;text-shadow:5px 5px 0 #14100F;}
+  .meet h2.big .hl{color:var(--yellow);}
+  .meet .lede{color:#FFF0F6;font-weight:500;}
+  .meet .lede + .lede{margin-top:14px;font-size:clamp(16px,2vw,18px);color:#FFF0F6;}
+  .meet-visual{position:relative;max-width:460px;width:100%;margin:0 auto;padding:18px 10px 22px;}
+  .meet-blob{
+    background:var(--yellow);border:4px solid #14100F;border-radius:50%;
+    aspect-ratio:1/1;width:100%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:10px 10px 0 #14100F;
+    animation:blobwob 6s ease-in-out infinite;
+  }
+  @keyframes blobwob{
+    0%,100%{border-radius:50% 46% 52% 48% / 48% 52% 46% 54%;}
+    50%{border-radius:46% 54% 48% 52% / 54% 46% 54% 46%;}
+  }
+  .meet-blob img{width:88%;height:auto;animation:waveBob 2.6s ease-in-out infinite;}
+  .meet-sticker{
+    position:absolute;z-index:2;
+    font-family:var(--display);font-weight:800;
+    color:#14100F;border:3.5px solid #14100F;border-radius:999px;
+    padding:8px 18px;box-shadow:4px 4px 0 #14100F;line-height:1;white-space:nowrap;
+  }
+  .meet-sticker{animation:stickerWiggle 3s ease-in-out infinite;}
+  @keyframes stickerWiggle{
+    0%,100%{transform:rotate(var(--tilt,0deg)) translateY(0) scale(1);}
+    50%{transform:rotate(calc(var(--tilt,0deg) * -0.7)) translateY(-7px) scale(1.06);}
+  }
+  .meet-sticker.s-hi{--tilt:7deg;top:0;right:2%;background:#FFFDF7;font-size:clamp(20px,3vw,27px);}
+  .meet-sticker.s-pop{--tilt:-6deg;animation-delay:.5s;bottom:2px;left:0;background:#CDC2FF;font-size:clamp(18px,2.6vw,24px);}
+  .meet-sticker.s-smile{--tilt:4deg;animation-delay:1s;bottom:12%;right:-2px;background:#fff;color:var(--pink-deep);font-size:15px;letter-spacing:.06em;}
+  .fact-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;}
+  .fact{
+    background:#14100F;color:#fff;font-weight:700;font-size:15px;
+    border-radius:14px;padding:12px 16px;border:3px solid #fff;
+  }
+  .fact b{color:var(--yellow-soft);}
+  /* wave / pop / smile trait cards */
+  .trait-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+    margin-top:clamp(36px,6vw,58px);
+  }
+  @media (max-width:820px){ .trait-grid{grid-template-columns:1fr;} }
+  .trait{
+    color:#14100F;border:3.5px solid #14100F;border-radius:24px;
+    padding:24px 24px 26px;box-shadow:7px 7px 0 #14100F;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .trait:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 #14100F;}
+  .trait.t-wave{background:var(--yellow);}
+  .trait.t-pop{background:#FFFDF7;}
+  .trait.t-smile{background:#CDC2FF;}
+  .trait .t-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;
+    background:var(--pink-deep);color:#fff;border:3px solid #14100F;
+    font-family:var(--display);font-weight:800;font-size:17px;
+    box-shadow:3px 3px 0 #14100F;margin-bottom:16px;
+  }
+  .trait h3{
+    font-size:clamp(24px,3vw,30px);font-weight:800;line-height:1.05;
+    letter-spacing:-.01em;margin:0 0 10px;
+  }
+  .trait p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
+  .meet-equation{
+    margin-top:clamp(30px,5vw,44px);
+    background:#14100F;border:3.5px solid #14100F;border-radius:999px;
+    box-shadow:6px 6px 0 rgba(20,16,15,.35);
+    padding:16px 22px;text-align:center;
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(18px,3.2vw,28px);letter-spacing:.01em;color:#fff;line-height:1.3;
+  }
+  .meet-equation .eq-pop{color:var(--yellow);}
+  .meet-equation .eq-berry{color:var(--pink-soft);}
+  .meet-equation .eq-smile{color:#CDC2FF;}
+  @media (max-width:640px){
+    .meet-deco.md2{display:none;}
+    .meet-visual{padding:16px 6px 20px;}
+    .meet-equation{border-radius:24px;}
+  }
+
+  /* flavours — demo placeholders only */
+  .flavours{background:var(--lav);}
+  @media (prefers-color-scheme: dark){ .flavours{background:#2E2560;} }
+  .flavours .demo-lede{margin-top:4px;}
+  .flav-layout{
+    display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,5vw,56px);
+    align-items:start;margin-top:clamp(28px,4vw,42px);
+  }
+  @media (max-width:820px){ .flav-layout{grid-template-columns:1fr;} }
+  .preview{
+    position:sticky;top:92px;text-align:center;min-width:0;
+  }
+  @media (max-width:820px){ .preview{position:static;} }
+  .preview-stage{
+    position:relative;width:min(320px,72vw);margin:0 auto;
+    animation:previewFloat 4.2s ease-in-out infinite;
+  }
+  @keyframes previewFloat{
+    0%,100%{transform:translateY(0) rotate(-1deg);}
+    50%{transform:translateY(-11px) rotate(1deg);}
+  }
+  /* Per-flavour system, set from each button's data attributes:
+     --disc = outer flavour colour, --inner = contrasting inner disc the
+     pink mascot actually sits on (never pink), --outline = contrasting
+     mascot outline, --tint = soft flavour wash over the mascot.
+     Berry Blast is pink outer / yellow inner, so the pink-on-pink
+     clash cannot recur. All four are registered <color> properties
+     transitioned together on .preview-disc with one duration/ease, so
+     disc, inner, outline and tint cross-fade in sync — the pseudo
+     elements and the img filter read the transitioning values, and
+     deliberately carry no transition of their own (a second transition
+     would chase the first and lag behind the disc). */
+  @property --disc{syntax:"<color>";inherits:true;initial-value:#FF0A6B;}
+  @property --inner{syntax:"<color>";inherits:true;initial-value:#FFD91A;}
+  @property --outline{syntax:"<color>";inherits:true;initial-value:#14100F;}
+  @property --tint{syntax:"<color>";inherits:true;initial-value:#FF0A6B;}
+  .preview-disc{
+    --disc:#FF0A6B;--inner:#FFD91A;--outline:#14100F;--tint:#FF0A6B;
+    width:100%;aspect-ratio:1/1;border-radius:50%;
+    border:4px solid #14100F;box-shadow:8px 8px 0 #14100F;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--disc);
+    transition:--disc .65s cubic-bezier(.22,1,.36,1),
+               --inner .65s cubic-bezier(.22,1,.36,1),
+               --outline .65s cubic-bezier(.22,1,.36,1),
+               --tint .65s cubic-bezier(.22,1,.36,1);
+    overflow:hidden;position:relative;
+  }
+  .preview-disc::before{
+    content:"";position:absolute;inset:9%;border-radius:50%;
+    background:var(--inner);border:3.5px solid #14100F;
+  }
+  /* flavour tint: a soft wash over the inner disc + mascot only,
+     cross-fading with the rest via --tint above */
+  .preview-disc::after{
+    content:"";position:absolute;inset:9%;border-radius:50%;z-index:2;
+    background:radial-gradient(circle at 50% 36%,var(--tint) 0%,transparent 72%);
+    opacity:.34;mix-blend-mode:soft-light;pointer-events:none;
+  }
+  .preview-disc img{
+    width:76%;height:auto;position:relative;z-index:1;
+    filter:
+      drop-shadow(2.5px 0 0 var(--outline))
+      drop-shadow(-2.5px 0 0 var(--outline))
+      drop-shadow(0 2.5px 0 var(--outline))
+      drop-shadow(0 -2.5px 0 var(--outline))
+      drop-shadow(2px 2px 0 var(--outline))
+      drop-shadow(-2px 2px 0 var(--outline))
+      drop-shadow(2px -2px 0 var(--outline))
+      drop-shadow(-2px -2px 0 var(--outline));
+  }
+  .demo-badge{
+    position:absolute;z-index:2;top:8px;right:2px;
+    font-family:var(--display);font-weight:800;
+    font-size:13px;letter-spacing:.06em;line-height:1;
+    color:#14100F;background:var(--yellow);
+    border:3px solid #14100F;border-radius:999px;
+    padding:8px 13px;box-shadow:4px 4px 0 #14100F;
+    transform:rotate(6deg);white-space:nowrap;
+  }
+  .preview-name{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(26px,4vw,38px);margin:22px 0 6px;
+  }
+  .preview-desc{font-size:16px;line-height:1.5;max-width:38ch;margin:0 auto;opacity:.88;}
+  .demo-badge{animation:stickerWiggle 3.2s ease-in-out infinite;--tilt:6deg;}
+  .flav-list{display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .flav{
+    display:flex;align-items:center;gap:16px;text-align:left;width:100%;
+    background:var(--paper);border:3.5px solid var(--ink);border-radius:20px;
+    padding:16px 18px;box-shadow:5px 5px 0 var(--ink);
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
+    color:var(--ink);
+  }
+  .flav:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink);}
+  .flav:active{transform:translate(2px,2px) scale(.99);box-shadow:2px 2px 0 var(--ink);}
+  /* fixed ink/cream so the selected row stays readable in dark mode too */
+  .flav[aria-pressed="true"]{background:#14100F;color:#FFFDF7;border-color:#14100F;box-shadow:5px 5px 0 var(--pink);}
+  /* two-tone swatch mirrors the preview: outer flavour, inner contrast */
+  .flav .swatch{
+    flex:0 0 auto;width:52px;height:52px;border-radius:50%;
+    border:3px solid #14100F;
+  }
+  .flav[aria-pressed="true"] .swatch{border-color:#FFFDF7;}
+  .flav .ftext{min-width:0;}
+  .flav .fname-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+  .flav .fname{font-family:var(--display);font-weight:800;font-size:clamp(20px,3vw,26px);line-height:1.05;}
+  .flav .demo-tag{
+    font-size:12px;font-weight:800;letter-spacing:.08em;line-height:1;
+    color:#14100F;background:var(--yellow);
+    border:2.5px solid #14100F;border-radius:999px;padding:5px 9px;
+  }
+  .flav[aria-pressed="true"] .demo-tag{border-color:#FFFDF7;}
+  .flav .fnote{display:block;font-size:14.5px;opacity:.82;margin-top:5px;line-height:1.4;}
+  .flav .go{margin-left:auto;font-weight:800;font-size:20px;flex:0 0 auto;transition:transform var(--dur-hover) var(--ease-out);}
+  .flav:hover .go,.flav:focus-visible .go{transform:translateX(5px);}
+  .flav .swatch{transition:transform .35s var(--ease-spring);}
+  .flav:hover .swatch{transform:rotate(24deg) scale(1.1);}
+  .flav[aria-pressed="true"] .swatch{transform:scale(1.08);}
+  .flav:active .swatch{transform:scale(.94) rotate(-8deg);}
+  .flav:active .go{transform:translateX(2px);}
+  @media (max-width:420px){
+    .flav{gap:12px;padding:14px;}
+    .flav .swatch{width:44px;height:44px;}
+    .demo-badge{font-size:12px;padding:7px 11px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .preview-disc,.preview-disc::before,.preview-disc::after,.preview-disc img,.flav{transition:none;}
+  }
+
+  /* why popbery / how it pops */
+  .why{background:var(--cream);position:relative;overflow:hidden;}
+    .why h2.big .hl{color:var(--pink-deep);}
+  @media (prefers-color-scheme: dark){ .why h2.big .hl{color:var(--pink-soft);} }
+  .why-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:18px;
+    margin-top:clamp(32px,5vw,50px);position:relative;
+  }
+  @media (max-width:820px){ .why-grid{grid-template-columns:1fr;} }
+  .why-card{
+    color:#14100F;border:3.5px solid #14100F;border-radius:24px;
+    padding:26px 24px 28px;box-shadow:7px 7px 0 #14100F;position:relative;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .why-card:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 #14100F;}
+  .why-card.w-one{background:var(--yellow);}
+  .why-card.w-two{background:#FFFDF7;}
+  .why-card.w-three{background:#CDC2FF;}
+  .why-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .why-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:46px;height:46px;border-radius:50%;flex:none;
+    background:var(--pink-deep);color:#fff;border:3px solid #14100F;
+    font-family:var(--display);font-weight:800;font-size:18px;
+    box-shadow:3px 3px 0 #14100F;
+  }
+  .why-icon{display:block;flex:none;}
+  .why-card h3{
+    font-size:clamp(25px,3vw,32px);font-weight:800;line-height:1.02;
+    letter-spacing:-.01em;margin:0 0 10px;
+  }
+  .why-card p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
+  .why-arrow{
+    position:absolute;top:50%;right:-24px;z-index:2;
+    font-family:var(--display);font-weight:800;font-size:26px;
+    color:#14100F;background:#FFFDF7;border:3px solid #14100F;border-radius:50%;
+    width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    box-shadow:3px 3px 0 #14100F;transform:translateY(-50%) rotate(4deg);
+  }
+  @media (max-width:820px){ .why-arrow{display:none;} }
+  @media (prefers-reduced-motion: reduce){ .why-card{transition:none;} }
+
+  /* big word scroll */
+  .bigword{
+    background:var(--ink);color:#FFFDF7;overflow:hidden;
+    padding:clamp(70px,12vw,150px) 10px;text-align:center;
+  }
+  @media (prefers-color-scheme: dark){ .bigword{background:#0B0910;} }
+  .bigword .word{
+    font-family:var(--display);font-weight:800;margin:0;
+    font-size:clamp(52px,12.5vw,190px);line-height:.95;letter-spacing:.01em;
+    white-space:nowrap;will-change:transform;
+  }
+  .bigword .word .p{color:var(--pink);}
+  .bigword .word .y{color:var(--yellow);}
+  .bigword p{max-width:52ch;margin:22px auto 0;font-size:clamp(16px,2vw,19px);line-height:1.55;opacity:.85;}
+
+  /* mascot play — a small strip below Flavours, not a main section.
+     Fixed ink/yellow/pink so it stays readable in dark mode too. */
+  .play-strip{
+    background:var(--yellow);color:#14100F;
+    border-block:4px solid #14100F;
+    padding:clamp(20px,3.5vw,32px) 20px;
+    position:relative;overflow:hidden;scroll-margin-top:88px;
+  }
+  .play-strip-inner{
+    display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);
+    gap:clamp(18px,3.5vw,36px);align-items:center;
+  }
+  .play-ring-wrap{
+    position:relative;width:clamp(150px,19vw,196px);aspect-ratio:1/1;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:#FFFDF7;border:3.5px solid #14100F;border-radius:50%;
+    box-shadow:6px 6px 0 #14100F;
+    transition:background .3s ease;
+  }
+  /* second orbit: slower dashed circle counter-rotating against the
+     12s text ring (20s/turn the other way), in the clear band between
+     the mascot (74% wide) and the inner edge of the ring letters —
+     inset 9% keeps it off the letters and off her face. The CSS
+     animations are the no-JS fallback; with JS, .js-drive hands both
+     rotations to the rAF driver below so turbo can ease the speed
+     up/down over ~0.8s with no phase jump. */
+  .play-orbit{
+    position:absolute;inset:9%;border-radius:50%;z-index:0;
+    border:3px dashed #14100F;opacity:.55;pointer-events:none;
+    animation:spinrev 20s linear infinite;
+  }
+  @keyframes spinrev{to{transform:rotate(-360deg);}}
+  .play-ring{position:absolute;inset:0;width:100%;height:100%;display:block;animation:spin 12s linear infinite;}
+  .play-strip.js-drive .play-ring,
+  .play-strip.js-drive .play-orbit{animation:none;will-change:transform;}
+  .play-ring text{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:6px;fill:#14100F;transition:fill .3s ease;}
+  .play-ring .dot{fill:var(--pink);}
+  .play-mascot-btn{
+    background:none;border:none;padding:0;min-height:0;width:74%;height:74%;
+    display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
+    border-radius:50%;
+    transition:transform var(--dur-hover) var(--ease-spring);
+  }
+  @media (hover:hover) and (pointer:fine){ .play-mascot-btn:hover{transform:scale(1.03);} }
+  .play-mascot-btn:active{transform:scale(.94);}
+  .play-strip .pmascot{
+    width:100%;height:auto;display:block;
+    animation:waveBob 2.6s ease-in-out infinite;
+    transform-origin:50% 88%;
+    will-change:transform;
+  }
+  /* while a WAAPI move (spin/bounce/burst) runs, the idle wave-bob
+     is paused off so the two transforms never fight on the
+     compositor; JS removes the class when the move settles */
+  .play-strip .pmascot.play-moving{animation:none;}
+  .play-turbo-badge{
+    position:absolute;z-index:2;top:-8px;right:-10px;
+    font-family:var(--display);font-weight:800;
+    font-size:12px;letter-spacing:.08em;line-height:1;color:#fff;
+    background:var(--pink-deep);border:3px solid #14100F;border-radius:999px;
+    padding:6px 10px;box-shadow:3px 3px 0 #14100F;transform:rotate(8deg) scale(.6);
+    opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none;
+  }
+  /* turbo state: colours + badge here; the speed itself is eased by
+     the JS ring driver (12s -> 1.7s per turn over ~0.8s, and back) */
+  .play-strip.turbo .play-ring-wrap{background:#FFD3E6;}
+  .play-strip.turbo .play-ring text{fill:var(--pink-deep);}
+  .play-strip.turbo .play-orbit{opacity:.95;border-color:var(--pink-deep);}
+  .play-strip.turbo .play-turbo-badge{opacity:1;transform:rotate(8deg) scale(1);}
+  .play-copy{min-width:0;}
+  .play-eyebrow{
+    display:inline-block;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    font-size:12px;background:#14100F;color:var(--yellow);
+    padding:6px 12px;border-radius:999px;margin:0 0 10px;
+  }
+  .play-copy h2{
+    font-size:clamp(28px,3.6vw,40px);line-height:1;font-weight:800;
+    letter-spacing:-.02em;margin:0 0 8px;
+  }
+  .play-note{font-size:15.5px;line-height:1.45;font-weight:500;margin:0 0 14px;max-width:34ch;}
+  .play-pop-chip{
+    font-weight:700;font-size:14px;color:#fff;background:#14100F;
+    border-radius:999px;padding:8px 16px;min-height:36px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .play-pop-chip b{color:var(--yellow-soft);font-size:16px;}
+  .play-controls{min-width:0;}
+  .play-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pbtn{
+    font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.05em;text-transform:uppercase;
+    border:3.5px solid #14100F;border-radius:999px;padding:11px 14px;min-height:48px;
+    box-shadow:4px 4px 0 #14100F;color:#14100F;white-space:nowrap;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
+  }
+  .pbtn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #14100F;}
+  .pbtn:active{transform:translate(3px,3px) scale(.97);box-shadow:1px 1px 0 #14100F;}
+  .pbtn.b1{background:#FFFDF7;}
+  .pbtn.b2{background:var(--pink-deep);color:#fff;}
+  .pbtn.b3{background:var(--mint);}
+  .pbtn.b3[aria-pressed="true"]{background:var(--pink-deep);color:#fff;}
+  .pbtn.b4{background:#CDC2FF;}
+  .play-status{font-weight:700;font-size:14.5px;margin:12px 2px 0;min-height:21px;line-height:1.4;}
+  @media (max-width:820px){
+    .play-strip-inner{grid-template-columns:auto minmax(0,1fr);}
+    .play-controls{grid-column:1 / -1;}
+  }
+  @media (max-width:520px){
+    .play-strip{padding:20px 16px 22px;}
+    .play-strip-inner{grid-template-columns:1fr;justify-items:center;text-align:center;gap:16px;}
+    .play-note{margin-inline:auto;}
+    .play-controls{width:100%;}
+    .play-status{text-align:center;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .play-orbit,.play-ring{animation:none !important;}
+    .play-ring-wrap,.play-turbo-badge,.pbtn,.play-status{transition:none;}
+  }
+
+  /* CTA / get popbery — contact details are placeholders only;
+     no number, handle, email or shop link is shown until confirmed.
+     Fixed ink/paper/yellow on the cards so they stay readable in dark mode. */
+  .get{background:var(--lav);position:relative;overflow:hidden;}
+  @media (prefers-color-scheme: dark){ .get{background:#2E2560;} }
+    .get h2.big .hl{color:var(--pink-deep);}
+  @media (prefers-color-scheme: dark){ .get h2.big .hl{color:var(--pink-soft);} }
+  .get-head{
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+    gap:clamp(24px,5vw,56px);align-items:end;
+  }
+  @media (max-width:820px){ .get-head{grid-template-columns:1fr;align-items:start;} }
+  .get-action{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;}
+  .get-cta{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(21px,3vw,27px);line-height:1;text-decoration:none;
+    color:#14100F;background:var(--yellow);
+    border:3.5px solid #14100F;border-radius:999px;
+    padding:18px 34px;min-height:60px;
+    display:inline-flex;align-items:center;gap:12px;
+    box-shadow:6px 6px 0 #14100F;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out);
+  }
+  .get-cta:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #14100F;background:var(--yellow-soft);}
+  .get-cta:active{transform:translate(3px,3px) scale(.98);box-shadow:1px 1px 0 #14100F;}
+  .get-cta .cta-arrow{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:34px;height:34px;border-radius:50%;
+    background:var(--pink-deep);color:#fff;border:3px solid #14100F;font-size:18px;
+  }
+  .get-availability{
+    display:inline-flex;align-items:center;gap:10px;max-width:100%;
+    font-weight:700;font-size:15.5px;line-height:1.35;color:#14100F;
+    background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
+    padding:10px 18px 10px 12px;box-shadow:4px 4px 0 #14100F;margin:0;
+  }
+  .get-availability svg{flex:none;display:block;}
+  .get-grid{
+    list-style:none;margin:clamp(34px,5vw,52px) 0 0;padding:0;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;
+    scroll-margin-top:96px;
+  }
+  @media (max-width:920px){ .get-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:520px){ .get-grid{grid-template-columns:1fr;} }
+  .get-card{
+    color:#14100F;background:#FFFDF7;border:3.5px solid #14100F;border-radius:24px;
+    padding:24px 22px 26px;box-shadow:7px 7px 0 #14100F;min-width:0;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .get-card:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 #14100F;}
+  .get-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:56px;height:56px;border-radius:50%;
+    border:3.5px solid #14100F;box-shadow:3px 3px 0 #14100F;margin-bottom:18px;
+  }
+  .get-icon svg{display:block;}
+  .g-whatsapp .get-icon{background:var(--mint);}
+  .g-instagram .get-icon{background:var(--pink);}
+  .g-email .get-icon{background:var(--yellow);}
+  .g-store .get-icon{background:#CDC2FF;}
+  .get-card h3{
+    font-size:clamp(23px,2.6vw,28px);font-weight:800;line-height:1.05;
+    letter-spacing:-.01em;margin:0 0 8px;overflow-wrap:break-word;
+  }
+  .get-card p{margin:0 0 16px;font-size:15.5px;line-height:1.5;font-weight:500;}
+  .tbc-badge{
+    display:inline-block;font-size:12px;font-weight:800;letter-spacing:.07em;
+    text-transform:uppercase;line-height:1;color:#14100F;background:var(--yellow);
+    border:2.5px solid #14100F;border-radius:999px;padding:7px 11px;
+  }
+  @media (max-width:520px){
+    .get-cta{width:100%;justify-content:center;padding-inline:22px;}
+    .get-availability{border-radius:20px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .get-cta,.get-card{transition:none;}
+  }
+
+  /* FAQ — short, generic answers only; nothing invented.
+     Fixed light cards with ink text so they stay readable in dark mode. */
+  .faq{background:#FFD3E6;}
+  @media (prefers-color-scheme: dark){ .faq{background:#3A1F33;} }
+    .faq h2.big .hl{color:var(--pink-deep);}
+  @media (prefers-color-scheme: dark){ .faq h2.big .hl{color:var(--pink-soft);} }
+  .faq-list{
+    max-width:880px;margin:clamp(32px,5vw,50px) auto 0;
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .faq-item{
+    color:#14100F;border:3.5px solid #14100F;border-radius:24px;
+    box-shadow:7px 7px 0 #14100F;overflow:hidden;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .faq-item:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 #14100F;}
+  .faq-item.f-one{background:var(--yellow);}
+  .faq-item.f-two{background:#FFFDF7;}
+  .faq-item.f-three{background:#CDC2FF;}
+  .faq-item.f-four{background:#FFFDF7;}
+  .faq-item summary{
+    display:flex;align-items:center;gap:16px;cursor:pointer;
+    min-height:64px;padding:18px 22px;list-style:none;
+    font-family:"Archivo",system-ui,sans-serif;font-weight:700;
+    font-size:clamp(20px,2.8vw,26px);line-height:1.15;letter-spacing:-.01em;
+  }
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-num{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:42px;height:42px;border-radius:50%;
+    background:var(--pink-deep);color:#fff;border:3px solid #14100F;
+    font-size:16px;box-shadow:3px 3px 0 #14100F;
+  }
+  .faq-q{flex:1;min-width:0;}
+  .faq-plus{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:38px;height:38px;border-radius:50%;
+    background:#14100F;color:var(--yellow);border:3px solid #14100F;
+    font-size:22px;line-height:1;
+    transition:transform var(--dur-state) var(--ease-spring);
+  }
+  .faq-item[open] .faq-plus{transform:rotate(45deg);}
+  @media (hover:hover) and (pointer:fine){
+    .faq-item summary:hover .faq-plus{transform:scale(1.1);}
+    .faq-item[open] summary:hover .faq-plus{transform:rotate(45deg) scale(1.1);}
+  }
+  .faq-item summary:active .faq-plus{transform:scale(.9);}
+  .faq-item[open] summary:active .faq-plus{transform:rotate(45deg) scale(.9);}
+  .faq-a{
+    margin:0;padding:0 22px 22px 80px;
+    font-size:16px;line-height:1.55;font-weight:500;max-width:62ch;
+  }
+  .faq-item[open] .faq-a{animation:faqIn .38s cubic-bezier(.2,.9,.3,1);}
+  @keyframes faqIn{
+    from{opacity:0;transform:translateY(-9px);}
+    to{opacity:1;transform:none;}
+  }
+  .faq-item summary:focus-visible{outline:3px solid var(--grape);outline-offset:-3px;}
+  @media (max-width:520px){
+    .faq-item summary{gap:12px;padding:16px;}
+    .faq-num{width:36px;height:36px;font-size:14px;}
+    .faq-plus{width:34px;height:34px;}
+    .faq-a{padding:0 16px 18px 64px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .faq-item,.faq-plus{transition:none;}
+  }
+
+  /* footer — fixed ink on lemon-yellow so it stays readable in dark mode;
+     social / shop / contact links are placeholders until confirmed */
+  footer{
+    background:var(--yellow);border-top:4px solid #14100F;color:#14100F;
+    padding:clamp(52px,8vw,84px) 20px max(34px,calc(env(safe-area-inset-bottom,0px) + 24px));
+  }
+  .foot-brand{
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:clamp(18px,4vw,40px);text-align:left;
+  }
+  .foot-mascot{
+    flex:none;width:clamp(104px,16vw,158px);aspect-ratio:1/1;border-radius:50%;
+    background:#CDC2FF;border:4px solid #14100F;box-shadow:7px 7px 0 #14100F;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .foot-mascot img{width:88%;height:auto;display:block;animation:waveBob 2.6s ease-in-out infinite;}
+  .foot-wordmark{min-width:0;text-align:center;}
+  footer .foot-mega{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(52px,11.5vw,150px);line-height:.92;letter-spacing:.015em;
+    color:var(--pink-deep);-webkit-text-stroke:3px #14100F;text-shadow:7px 7px 0 #14100F;
+    margin:0;
+  }
+  .foot-tagline{
+    display:inline-block;margin:20px 0 0;font-weight:700;
+    font-size:clamp(15.5px,2.2vw,18px);line-height:1.4;color:#14100F;
+    background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
+    padding:9px 20px;box-shadow:4px 4px 0 #14100F;
+  }
+  .foot-grid{
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
+    gap:clamp(22px,4vw,44px);align-items:start;
+    margin-top:clamp(40px,6vw,60px);
+  }
+  @media (max-width:820px){ .foot-grid{grid-template-columns:1fr;} }
+  .foot-heading{
+    font-family:var(--display);font-weight:800;
+    font-size:clamp(21px,2.6vw,26px);line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;
+  }
+  .foot-nav ul{
+    list-style:none;margin:0;padding:0;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  }
+  .foot-nav a{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:48px;padding:10px 16px;text-decoration:none;
+    font-weight:700;font-size:15.5px;color:#14100F;background:#FFFDF7;
+    border:3px solid #14100F;border-radius:999px;box-shadow:3px 3px 0 #14100F;
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
+  }
+  .foot-nav a:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #14100F;background:#CDC2FF;}
+  .foot-nav a:active{transform:translate(2px,2px) scale(.98);box-shadow:1px 1px 0 #14100F;}
+  .foot-nav .arrow{font-weight:800;color:var(--pink-deep);flex:none;}
+  .foot-links-card{
+    background:#FFFDF7;border:3.5px solid #14100F;border-radius:24px;
+    box-shadow:7px 7px 0 #14100F;padding:24px 24px 26px;
+  }
+  .foot-links-card p{margin:0 0 16px;font-size:15.5px;line-height:1.55;font-weight:500;}
+  .foot-bottom{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    gap:16px 24px;margin-top:clamp(38px,5vw,54px);
+    border-top:3px dashed rgba(20,16,15,.45);padding-top:24px;
+  }
+  .foot-small{font-size:14.5px;font-weight:700;line-height:1.5;margin:0;}
+  .foot-small .foot-art{display:block;font-weight:600;opacity:.75;font-size:13.5px;margin-top:2px;}
+  .foot-btn{
+    display:inline-flex;align-items:center;gap:10px;flex:none;
+    font-family:var(--display);font-weight:800;font-size:17px;
+    background:#14100F;color:var(--yellow);border:3.5px solid #14100F;
+    border-radius:999px;padding:13px 26px;min-height:52px;cursor:pointer;
+    box-shadow:5px 5px 0 rgba(20,16,15,.35);
+    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .foot-btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(20,16,15,.35);}
+  .foot-btn:active{transform:translate(3px,3px) scale(.98);box-shadow:1px 1px 0 rgba(20,16,15,.35);}
+  @media (max-width:520px){
+    .foot-brand{flex-direction:column;gap:18px;}
+    .foot-mascot{width:104px;}
+    footer .foot-mega{font-size:clamp(46px,13vw,56px);text-shadow:5px 5px 0 #14100F;}
+    .foot-nav ul{grid-template-columns:1fr;}
+    .foot-bottom{flex-direction:column;align-items:flex-start;}
+    .foot-btn{width:100%;justify-content:center;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .foot-mascot img{animation:none !important;}
+    .foot-nav a,.foot-btn{transition:none;}
+  }
+
+  /* ---------- mobile hero: stack headline above mascot ---------- */
+  @media (max-width:640px){
+    .hero{padding-top:82px;padding-bottom:104px;}
+    /* 19.6vw base x 1.45 zoom cap still fits a phone width unclipped */
+    .hero-headline .mega{font-size:19.6vw;}
+    .mega2{font-size:7vw;margin-top:12px;text-shadow:2.5px 2.5px 0 var(--ink);-webkit-text-stroke:1.5px var(--ink);}
+    .stage{width:min(70vw,36vh,300px);margin-top:12px;}
+    .deco svg{width:44px;height:auto;}
+    .deco.d3 svg,.deco.d7 svg{width:58px;}
+    .deco.d6,.deco.d9{display:none;}
+  }
+
+  /* Staggered section reveals. JS arms .reveal only while an element is
+     still below the fold (see the reveal script), so no-JS, anchor jumps
+     and far-below-fold content are never blank; --d is the stagger delay
+     for the batch entering together. Transform/opacity only — arming,
+     revealing and the JS cleanup after the transition shift no layout,
+     and card hovers are clean again once the classes come off. */
+  .reveal{
+    opacity:0;transform:translate3d(0,26px,0) scale(.99);
+    transition:opacity .65s var(--ease-out) var(--d,0ms),transform .65s var(--ease-out) var(--d,0ms);
+    will-change:opacity,transform;
+  }
+  .reveal.in{opacity:1;transform:none;}
+  @media print{ .reveal{opacity:1 !important;transform:none !important;} }
+  /* Performance: infinite animations in a scope the IntersectionObserver
+     below marks off-screen are paused, not left compositing unseen.
+     They resume (rootMargin pre-warms them) before the scope re-enters. */
+  .anim-off,.anim-off *,.anim-off::before,.anim-off::after,
+  .anim-off *::before,.anim-off *::after{animation-play-state:paused !important;}
+  /* Press is near-instant (--dur-press); releasing eases back out at
+     the control's normal hover/state duration, so every control feels
+     responsive on touch and click without snapping on release. */
+  .wordmark:active,.topnav a:active,.sound-btn:active,.menu-btn:active,
+  .mobile-menu a:active,.mascot-btn:active,.play-mascot-btn:active,
+  .flav:active,.flav:active .swatch,.flav:active .go,.pbtn:active,
+  .get-cta:active,.foot-nav a:active,.foot-btn:active,
+  .faq-item summary:active .faq-plus{transition-duration:var(--dur-press);}
+  /* Touch has no hover: a tap must not leave a control stuck in its
+     hover lift/colour. :not(:active) keeps the press feedback itself,
+     and the selected/active/CTA states are restored explicitly. */
+  @media (hover:none){
+    .wordmark:hover:not(:active){transform:none;}
+    .topnav a:hover:not(:active){background:transparent;color:#14100F;transform:none;box-shadow:none;}
+    .topnav a.cta:hover:not(:active){background:var(--pink-deep);color:#fff;box-shadow:3px 3px 0 #14100F;}
+    .topnav a.active:hover:not(:active),.topnav a.cta.active:hover:not(:active){background:var(--yellow);color:#14100F;}
+    .sound-btn:hover:not(:active){transform:none;box-shadow:4px 4px 0 rgba(20,16,15,.35);}
+    .mobile-menu a:hover:not(:active){background:transparent;color:var(--ink);}
+    .mobile-menu a.active:hover:not(:active){background:var(--pink-deep);color:#fff;}
+    .flav:hover:not(:active){transform:none;box-shadow:5px 5px 0 var(--ink);}
+    .flav[aria-pressed="true"]:hover:not(:active){box-shadow:5px 5px 0 var(--pink);}
+    .flav:hover:not(:active) .swatch{transform:none;}
+    .flav[aria-pressed="true"]:hover:not(:active) .swatch{transform:scale(1.08);}
+    .flav:hover:not(:active) .go{transform:none;}
+    .pbtn:hover:not(:active){transform:none;box-shadow:4px 4px 0 #14100F;}
+    .get-cta:hover:not(:active){transform:none;box-shadow:6px 6px 0 #14100F;background:var(--yellow);}
+    .foot-nav a:hover:not(:active){transform:none;box-shadow:3px 3px 0 #14100F;background:#FFFDF7;}
+    .foot-btn:hover:not(:active){transform:none;box-shadow:5px 5px 0 rgba(20,16,15,.35);}
+    .trait:hover:not(:active),.why-card:hover:not(:active),
+    .get-card:hover:not(:active),.faq-item:hover:not(:active){transform:none;box-shadow:7px 7px 0 #14100F;}
+  }
+  /* Visible keyboard focus on every control, hero mascot included;
+     nav links also take their hover colour so focus reads at a glance. */
+  .flav:focus-visible,.pbtn:focus-visible,.mascot-btn:focus-visible,.play-mascot-btn:focus-visible,.sound-btn:focus-visible,.topnav a:focus-visible,.wordmark:focus-visible,.menu-btn:focus-visible,.mobile-menu a:focus-visible,.get-cta:focus-visible,.foot-nav a:focus-visible,.foot-btn:focus-visible{outline:3px solid var(--grape);outline-offset:3px;}
+  .topnav a:focus-visible{background:var(--yellow);color:#14100F;}
+  .topnav a.cta:focus-visible{background:var(--pink-deep);color:#fff;}
+  .mobile-menu a:focus-visible{background:var(--yellow);color:#14100F;}
+  .mobile-menu a.active:focus-visible{background:var(--pink-deep);color:#fff;}
+
+  @media (prefers-reduced-motion: reduce){
+    .ring,.play-ring,.mascot-img,.marquee-track,.float-a,.float-b,.float-c,
+    .meet-blob,.meet-blob img,.scroll-hint,.mega .ltr,.mega .ltr-wave,.hero-headline,
+    .hero-eyebrow,.hero-foot,.stage,.stage::before,.stage::after,
+    .mascot-wrap,.deco,.deco svg,.meet-sticker,.demo-badge,.preview-stage,
+    .play-strip .pmascot,.foot-mascot img,.sound-btn .note,.faq-item[open] .faq-a,
+    .mascot-shadow,.mascot-breath,.mascot-wave,.mascot-blink{
+      animation:none !important;
+    }
+    /* shadow stays as a still, softened ground shadow; blink, breathing,
+       wave and bob all stop with the rule above */
+    .mascot-shadow{transform:translateX(-50%);opacity:.65;}
+    /* headline letters rest still: no entrance, idle wave or hover lift */
+    .mega .ltr-pop{transition:none;transform:none !important;}
+    /* flyers park as still deco instead of sitting off-screen */
+    .deco{margin:0;filter:none;}
+    .deco.d1{left:4%;} .deco.d2{left:84%;} .deco.d3{left:6%;}
+    .deco.d4{left:82%;} .deco.d5{left:12%;} .deco.d6{left:74%;}
+    .deco.d7{left:78%;} .deco.d8{left:3%;} .deco.d9{left:88%;}
+    .reveal{opacity:1;transform:none;transition:none;}
+    .mobile-menu.open{animation:none;}
+    .menu-btn .bar,.topnav a,.flav .go,.flav .swatch,.wordmark,.sound-btn,
+    .menu-btn,.mobile-menu a,.mobile-menu a .arrow,.mascot-btn,
+    .play-mascot-btn,.trait,.get-card{transition:none;}
+    .wordmark:hover,.wordmark:active,.topnav a:hover,.topnav a:active,
+    .sound-btn:hover,.sound-btn:active,.menu-btn:hover,.menu-btn:active,
+    .mobile-menu a:active,.mascot-btn:hover,.mascot-btn:active,
+    .play-mascot-btn:hover,.play-mascot-btn:active,.flav:hover,.flav:active,
+    .pbtn:hover,.pbtn:active,.get-cta:hover,.get-cta:active,
+    .foot-nav a:hover,.foot-nav a:active,.foot-btn:hover,.foot-btn:active,
+    .trait:hover,.why-card:hover,.get-card:hover,.faq-item:hover{transform:none;}
+    .flav:hover .swatch,.flav:active .swatch,.flav:hover .go,.flav:active .go,
+    .mobile-menu a:hover .arrow{transform:none;}
+    .flav[aria-pressed="true"] .swatch{transform:scale(1.08);}
+    .faq-item summary:hover .faq-plus,.faq-item summary:active .faq-plus{transform:none;}
+    .faq-item[open] summary:hover .faq-plus,
+    .faq-item[open] summary:active .faq-plus{transform:rotate(45deg);}
+    html{scroll-behavior:auto;}
+  }
+
+/* ================================================================
+   v24 — INTRO (Animation agent, 10 Dec 2026; MOTION-SPEC.md)
+   Layout + initial states ONLY for the animation; sequencing,
+   timing and easing live in js/intro.js (GSAP).
+   Tokens — pink #fc0667 reconciled: sampled from the CURRENT brand
+   wordmarks' lips (both wordmark PNGs carry #fc0667; the spec's
+   #F00060 came from the OLD 1000x770 mascot). See BUILD-NOTES.md §11.
+   #intro is black from first paint (no white flash); everything
+   inside starts at opacity 0 until GSAP builds the timeline.
+   ================================================================ */
+#intro{position:fixed;inset:0;z-index:200;overflow:hidden;background:#000000;
+  touch-action:none;overscroll-behavior:none;}
+#intro-bg{position:absolute;inset:0;background:#000000;}
+/* initial states: hidden until the timeline runs */
+#intro-headline,#intro-logo-wordmark,#intro-subline,#intro-mascot-wrap,
+#intro-options,#intro-skip{opacity:0;}
+#intro-skip{visibility:hidden;}
+/* Stage 1 headline: huge yellow Anton, centre; GSAP scales it down
+   to the docked top-centre lockup (scale .17 desktop / .23 mobile). */
+#intro-headline{
+  position:absolute;left:50%;top:50%;z-index:3;margin:0;
+  font-family:Anton,'Arial Black',sans-serif;font-weight:400;
+  font-size:240px;line-height:1;letter-spacing:.01em;color:#f4ed36;
+  white-space:nowrap;will-change:transform,opacity;
+}
+/* Stage 2/3 top lockup: black wordmark, same box as the docked
+   headline (centre 12vh). Opacity-only crossfade — no transform. */
+#intro-logo-wordmark{
+  position:absolute;left:50%;top:12vh;z-index:3;width:180px;height:auto;
+  transform:translate(-50%,-50%);
+}
+/* Stage 2 subline: huge black Archivo ExtraBold, masked rise.
+   Allowed to wrap (96px would overflow one line at 1440px); the
+   clip-path mask still applies to the whole block. */
+#intro-subline{
+  position:absolute;left:50%;top:50%;z-index:3;margin:0;width:min(92vw,1500px);
+  font-family:Archivo,system-ui,sans-serif;font-weight:800;
+  font-size:96px;line-height:1.04;color:#000000;text-align:center;
+  clip-path:inset(100% 0 0 0);will-change:transform,opacity,clip-path;
+}
+/* Mascot wrapper: glides between stages (GSAP x/y/scale only).
+   Disc + shadow are children so they travel with it. */
+#intro-mascot-wrap{
+  position:absolute;left:50%;top:58%;z-index:2;width:340px;max-width:72vw;
+  aspect-ratio:1/1;will-change:transform,opacity;
+}
+/* Cream disc: keeps the pink mascot readable on the pink stage. */
+#intro-disc{
+  position:absolute;left:50%;top:50%;width:115%;aspect-ratio:1/1;z-index:0;
+  background:#fff3dc;border-radius:50%;
+}
+/* Ground shadow: feet sit at ~85% of the square (artwork bbox
+   y 492–1828 of 2160), so the shadow parks at bottom:12%. */
+#intro-shadow{
+  position:absolute;left:50%;bottom:12%;width:55%;height:12px;z-index:1;
+  background:rgba(0,0,0,.35);border-radius:50%;opacity:.35;
+}
+#intro-mascot{position:relative;z-index:2;width:100%;height:auto;display:block;
+  will-change:transform;}
+/* Stage 3 options panel: full-width sheet, no bg of its own — the
+   pink stage shows through. Slides up from below the viewport. */
+#intro-options{
+  position:absolute;left:0;right:0;top:50%;z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:26px;
+  padding:0 5vw;will-change:transform,opacity;
+}
+#intro-options-title{
+  margin:0;font-family:Anton,'Arial Black',sans-serif;font-weight:400;
+  font-size:64px;line-height:1;color:#ffffff;text-align:center;
+}
+.intro-options-list{
+  list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
+  justify-content:center;gap:14px;
+}
+.intro-option-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:14px 28px;border-radius:999px;
+  background:#ffffff;color:#000000;
+  font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1;
+  will-change:transform,opacity;
+}
+/* Skip: colour is driven per stage by GSAP (white on black, black on
+   white, white on pink); border follows currentColor. */
+#intro-skip{
+  position:absolute;right:16px;bottom:16px;z-index:4;
+  min-width:48px;min-height:48px;padding:12px 20px;border-radius:999px;
+  border:1.5px solid currentColor;background:transparent;color:#ffffff;
+  font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:14px;
+  cursor:pointer;
+}
+#intro-skip:focus-visible{outline:3px solid #f4ed36;outline-offset:3px;}
+
+/* While the intro runs, the v23 hero entrance animations are held at
+   their first keyframe (animation-play-state: paused + backwards fill),
+   so they play for real when the outro lifts the curtain. Infinite
+   loops (ring spin, disc pulse, float) are left running. */
+html.intro-running .hero-headline,
+html.intro-running .mega .ltr,
+html.intro-running .mega .ltr-pop,
+html.intro-running .stage,
+html.intro-running .hero-foot,
+html.intro-running .hero-eyebrow{animation-play-state:paused !important;}
+
+/* Reduced motion: no intro at all (JS also removes the overlay). */
+@media (prefers-reduced-motion: reduce){
+  #intro{display:none !important;}
+}
+
+/* Mobile 390px branch (matchMedia max-width:767px in js/intro.js). */
+@media (max-width:767px){
+  #intro-headline{font-size:120px;}
+  #intro-logo-wordmark{width:130px;}
+  #intro-subline{font-size:44px;}
+  #intro-mascot-wrap{width:220px;}
+  #intro-shadow{height:9px;}
+  #intro-options{gap:20px;}
+  #intro-options-title{font-size:34px;}
+  .intro-option-chip{font-size:16px;padding:13px 22px;}
+}
+/* Nav wordmark is now the logo image (v24 default, see BUILD-NOTES.md). */
+.wordmark img{display:block;height:34px;width:auto;}
