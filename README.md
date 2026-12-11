@@ -2,7 +2,12 @@
 
 Popbery is a **marketing agency** website. This folder is the v30 local build — and v30 is **hero + red section ONLY**, not a full home page. `index.html` IS the site: the visitor opens it and lands **directly** on the Flying Papers-style first frame (one floating pill nav, giant all-caps yellow headline, ONE lips mascot below it, the next phrase bleeding in cropped at the viewport bottom), then scrolls into the red character section. Nothing below the red section.
 
-**Status: preview, not live.** Nothing here has been pushed to GitHub or deployed. The live site is deployed by Kirti himself from his own repo; do not deploy this folder without his go-ahead after he has seen it live and approved it. "Verified" means Kirti checked it live on his phone — that has not happened yet. An independent verifier re-checks this build; headless measurements below are self-measured, not verification.
+**Status: preview, not live.** v30 was pushed to GitHub (HEAD 6bc8ae7); **v31 is built locally only — not yet pushed to GitHub and not deployed.** The live site is deployed by Kirti himself from his own repo; do not deploy this folder without his go-ahead after he has seen it live and approved it. "Verified" means Kirti checked it live on his phone — that has not happened yet. An independent verifier re-checks this build; headless measurements below are self-measured, not verification.
+
+## What changed in v31 (from v30)
+
+- **Walking logo (Deliverable 1).** Poppy now genuinely walks in her own strip right after the red section (`#walk`, flat yellow): an inline SVG with articulated legs (two legs rotating alternately ±32° around the hips), arms swinging opposite, body bob synced to the step rate (1.8 s cycle = 2 steps, ~1.1 steps/sec), travelling L→R across the strip, looping, auto-running. This is a real step cycle, not the travel+bob illusion of the red lanes.
+- **Four mascot types (Deliverable 2).** One new section after the walking strip (`#types`, flat cream): four distinct FP-style cards — Poppy ("The face of Popbery"), The Original ("The first character"), The Mark ("The name, in type"), Lips Mark ("The square mark") — each with its own visual and card colour, one honest generic line each. Final page = hero + red section + walking strip + 4 mascot types; no other removed section came back.
 
 ## What changed in v30 (from v29)
 
