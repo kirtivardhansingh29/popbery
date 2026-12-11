@@ -667,3 +667,169 @@ section[id]{scroll-margin-top:88px;}
   .pill-menu,.pill-wordmark{transition:none;}
   html{scroll-behavior:auto;}
 }
+
+/* ---------- v31: WALKING LOGO strip ----------
+   Own section right after the red section: flat yellow #FFD91A,
+   heavy black type, one ground line, ONE walker — Poppy as an
+   inline SVG with articulated limbs. Step cycle 1.8 s (2 steps,
+   ~1.1 steps/sec): legs rotate alternately around the hips
+   (±32 deg), arms swing opposite, body bobs twice per cycle in
+   sync with the steps, shadow pulses on the same clock, and the
+   walker travels L→R across the strip (14 s desktop / 10 s
+   mobile), looping. Legs/arms use transform-box:fill-box so the
+   rotation origin is the limb's own top (hip / shoulder) — the
+   right (waving) arm pivots from its shoulder at the BOTTOM of
+   its bbox, the left arm from the top. This is a real step cycle:
+   leg angles alternate between frames and the body bob is tied
+   to the step rate — see BUILD-NOTES.md. */
+.walk-strip{
+  background:#FFD91A;color:#14100F;text-align:center;
+  border-top:4px solid #14100F;border-bottom:4px solid #14100F;
+  padding:clamp(56px,8vw,96px) 20px clamp(40px,6vw,72px);
+  overflow:hidden;
+}
+.walk-title{
+  font-family:var(--display);font-weight:900;
+  font-size:clamp(48px,9vw,120px);line-height:.95;letter-spacing:.01em;
+  margin:0;color:#14100F;
+}
+.walk-sub{
+  margin:clamp(16px,3vw,24px) auto 0;max-width:56ch;
+  font-weight:700;font-size:clamp(16px,2.2vw,19px);line-height:1.5;
+}
+.walk-track{
+  position:relative;display:block;
+  width:100vw;margin-left:calc(50% - 50vw);
+  height:clamp(230px,32vw,300px);
+  margin-top:clamp(20px,4vw,36px);
+}
+.walk-track::after{
+  content:"";position:absolute;left:0;right:0;bottom:14px;height:5px;
+  background:#14100F;
+}
+.walk-walker{
+  position:absolute;left:0;bottom:0;
+  width:min(200px,46vw);
+  animation:walkTravel 14s linear infinite;
+  will-change:transform;
+}
+@keyframes walkTravel{
+  from{transform:translateX(-24vw);}
+  to{transform:translateX(112vw);}
+}
+.walk-svg{display:block;width:100%;height:auto;overflow:visible;}
+.walk-leg{
+  transform-box:fill-box;transform-origin:50% 0%;
+  animation:walkLegL 1.8s ease-in-out infinite;
+}
+.walk-leg-r{animation-name:walkLegR;}
+@keyframes walkLegL{
+  0%{transform:rotate(-32deg);}
+  25%{transform:rotate(0deg);}
+  50%{transform:rotate(32deg);}
+  75%{transform:rotate(0deg);}
+  100%{transform:rotate(-32deg);}
+}
+@keyframes walkLegR{
+  0%{transform:rotate(32deg);}
+  25%{transform:rotate(0deg);}
+  50%{transform:rotate(-32deg);}
+  75%{transform:rotate(0deg);}
+  100%{transform:rotate(32deg);}
+}
+.walk-bob{animation:walkBob 1.8s ease-in-out infinite;}
+@keyframes walkBob{
+  0%,50%,100%{transform:translateY(0);}
+  25%,75%{transform:translateY(-7px);}
+}
+.walk-arm{
+  transform-box:fill-box;
+  animation:walkArmL 1.8s ease-in-out infinite;
+}
+.walk-arm-l{transform-origin:50% 0%;}
+.walk-arm-r{transform-origin:50% 100%;animation-name:walkArmR;}
+@keyframes walkArmL{
+  0%{transform:rotate(20deg);}
+  25%{transform:rotate(0deg);}
+  50%{transform:rotate(-20deg);}
+  75%{transform:rotate(0deg);}
+  100%{transform:rotate(20deg);}
+}
+@keyframes walkArmR{
+  0%,100%{transform:rotate(-6deg);}
+  50%{transform:rotate(8deg);}
+}
+.walk-shadow{
+  transform-box:fill-box;transform-origin:50% 50%;
+  animation:walkShadow 1.8s ease-in-out infinite;
+}
+@keyframes walkShadow{
+  0%,50%,100%{transform:scale(1);opacity:.35;}
+  25%{transform:scale(.8);opacity:.2;}
+  75%{transform:scale(.85);opacity:.27;}
+}
+@media (max-width:560px){
+  .walk-walker{animation-duration:10s;}
+  .walk-track{height:230px;}
+}
+
+/* ---------- v31: FOUR MASCOT TYPES ----------
+   FP-style flat cards: solid colours, heavy type, no gradients or
+   glows. Each card is distinct — its own visual, its own card
+   colour, its own name + one generic role line. No invented
+   clients, prices, contact or claims. */
+.types{
+  background:#FFF6E9;color:#14100F;text-align:center;
+  padding:clamp(64px,10vw,120px) 20px clamp(56px,9vw,100px);
+}
+.types-title{
+  font-family:var(--display);font-weight:900;
+  font-size:clamp(56px,11vw,160px);line-height:.95;letter-spacing:.01em;
+  margin:0;color:#14100F;
+}
+.types-sub{
+  margin:clamp(16px,3vw,24px) auto 0;max-width:56ch;
+  font-weight:700;font-size:clamp(16px,2.2vw,19px);line-height:1.5;
+}
+.types-grid{
+  list-style:none;margin:clamp(28px,5vw,44px) auto 0;padding:0;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+  text-align:center;
+}
+.type-card{
+  border:3px solid #14100F;border-radius:20px;
+  box-shadow:5px 5px 0 #14100F;
+  padding:20px 16px 24px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.type-poppy{background:#FFD91A;}
+.type-original{background:#FFD3E6;}
+.type-mark{background:#FFFDF7;}
+.type-lips{background:#CDC2FF;}
+.type-visual{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:170px;
+}
+.type-visual img{
+  display:block;max-width:100%;max-height:100%;width:auto;height:auto;
+  object-fit:contain;
+}
+.type-mark .type-visual img{width:88%;height:auto;}
+.type-card h3{
+  font-family:var(--display);font-weight:800;
+  font-size:clamp(24px,3vw,30px);line-height:1.05;letter-spacing:.01em;
+  margin:16px 0 6px;color:#14100F;
+}
+.type-card p{margin:0;font-size:15px;font-weight:600;line-height:1.45;color:#14100F;}
+@media (max-width:900px){
+  .types-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width:380px){
+  .type-visual{height:140px;}
+}
+
+/* ---------- v31: reduced motion — the walk stops, Poppy rests mid-strip ---------- */
+@media (prefers-reduced-motion: reduce){
+  .walk-walker{animation:none !important;left:12%;transform:none;}
+  .walk-leg,.walk-bob,.walk-arm,.walk-shadow{animation:none !important;}
+}
