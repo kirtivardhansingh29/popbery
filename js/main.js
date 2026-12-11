@@ -384,7 +384,7 @@
      rootMargin resumes them just before they scroll back in. */
   if (!reduceMotion && "IntersectionObserver" in window){
     var animScopes = document.querySelectorAll(
-      ".hero,.red");
+      ".hero,.red,.walk-strip,.types");
     var animIo = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         en.target.classList.toggle("anim-off", !en.isIntersecting);
