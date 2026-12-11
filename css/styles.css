@@ -27,11 +27,11 @@
     /* v28 comparison: mono micro-copy voice — system stack only, no
        new font asset — for eyebrows/labels. */
     --mono:ui-monospace,"SF Mono","Cascadia Code","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace;
-    /* v29 — FIRST FRAME: the hero stage is Flying Papers' Dusk
-       Violet #8584bd (the brief's first-frame palette), NOT
-       Kirti's old black/white/pink intro sequence — the intro is
-       deleted, so there is no beat pink any more. The red band
-       #E5232E is FP's red section, distinct from brand pink. */
+    /* v30 — FIRST FRAME: the hero stage is Flying Papers' own tone —
+       a dusty blue-grey/lavender-grey #8e90c6 (FP's actual first
+       paint, per the 11 Dec live check; was #8c8cae, a touch too
+       grey). The red band #E5232E is FP's red section, distinct
+       from brand pink. */
     --pink:#FF0A6B;
     --pink-deep:#D9005B;
     --pink-soft:#FF7EB0;
@@ -44,8 +44,10 @@
     --paper:#FFFDF7;
     --mint:#2ED3A6;
     --grape:#7B3FE4;
-    --hero-bg:#8584bd;
+    --hero-bg:#8e90c6;
     --zoom:1;
+    --bleed-y:0vh;
+    --bleed-fade:1;
     --mascot-y:0px;
     --mascot-scale:1;
     /* Area 6 micro-interactions: one easing system for every control.
@@ -64,20 +66,20 @@
     --py:0;
     --scroll-p:0;
   }
-  @media (prefers-color-scheme: dark){
+@media (prefers-color-scheme: dark){
     :root{
       --lav:#4A3D8F;
       --lav-deep:#5D4DB0;
       --cream:#1D1830;
       --paper:#17131F;
       --ink:#FFF6E9;
-      /* v29: the hero stage stays FP violet #8584bd in dark mode
+      /* v30: the hero stage stays the dusty #8e90c6 in dark mode
          too — it is the first frame, not a theme tint. */
-      --hero-bg:#8584bd;
+      --hero-bg:#8e90c6;
     }
   }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;background:var(--lav);}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;background:var(--lav);}
   body{
     margin:0;
     font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -90,636 +92,175 @@
     overflow-x:clip;
   }
   h1,h2,h3,.display{font-family:var(--display);font-weight:800;}
-  /* Display voice pins to a shipped weight: Barlow Condensed exists
-     only as 800 + 900, so every display-face selector without its
-     own weight declares 800 here (the browser's nearest-match would
-     render 800 anyway — this makes the declaration match the file).
-     .mega declares 900 and .hero-options-title declares 900 in their
-     own rules below, which override this group by specificity/order. */
-  .sound-btn,.mobile-menu a,.meet-sticker,.trait .t-num,
-  .preview-name,.colour .fname,.why-num,.why-arrow,.bigword .word,
-  .meet-equation,.play-turbo-badge,.play-ring text,.ring text,
-  .get-cta,.foot-heading,footer .foot-mega,.foot-btn,
-  .marquee-track,.mega2{font-weight:800;}
   button{font-family:inherit;cursor:pointer;min-height:44px;}
   a{min-height:44px;display:inline-flex;align-items:center;}
   button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
   img{max-width:100%;}
+/* ---------- icons: one set (Lucide, ISC licence), one size ----------
+   Kept as the shared icon size; the v29 per-site overrides (nav,
+   footer, card CTA, scroll hint, why-arrow, FAQ plus) belonged to
+   removed sections and are deleted with them. */
+.ico{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px;}
 
-  /* ---------- icons: one set (Lucide, ISC licence), one size, one stroke ----------
-     Text-glyph icons (arrows, music note, plus) are replaced with inline
-     Lucide SVG paths at 18px / 1.5 stroke / currentColor. .ico is the
-     single icon size; the overrides below are the only exceptions
-     (bigger circles get a bigger mark). */
-  .ico{width:18px;height:18px;flex:none;display:inline-block;vertical-align:-3px;}
-  .topnav a .ico,.foot-nav .arrow .ico,.card-cta .ico,.scroll-hint .ico{width:16px;height:16px;}
-  .why-arrow .ico{width:22px;height:22px;}
-  .faq-plus .ico{width:20px;height:20px;}
-
-  /* ---------- site nav (desktop + mobile) ---------- */
-  .topbar{
-    position:fixed;inset:0 0 auto 0;z-index:80;
-    display:flex;align-items:center;
-    padding:12px 16px;gap:12px;
-    background:#FFFDF7;border-bottom:3.5px solid #14100F;
-  }
-  .wordmark{
-    font-family:var(--display);font-weight:800;
-    font-size:clamp(26px,3.4vw,34px);letter-spacing:.03em;
-    color:#14100F;text-decoration:none;line-height:1;flex:none;
-    display:inline-flex;align-items:center;min-height:48px;
-    padding:4px 8px;
-    transition:transform var(--dur-hover) var(--ease-out);
-  }
-  .wordmark:active{transform:translateY(1px) scale(.97);}
-  .wordmark span{color:var(--pink-deep);}
-  .topnav{display:flex;gap:8px;align-items:center;margin-left:auto;}
-  .topnav a{
-    text-decoration:none;color:#14100F;font-weight:500;font-size:14px;
-    border-radius:999px;
-    padding:8px 16px;min-height:48px;
-    transition:background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out),transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-  }
-  .topnav a:hover{background:var(--yellow);color:#14100F;}
-  .topnav a:active{transform:translateY(1px) scale(.96);}
-  .topnav a.cta{background:var(--pink-deep);color:#fff;border:3px solid #14100F;box-shadow:3px 3px 0 #14100F;}
-  .topnav a.cta:hover{background:var(--pink-deep);color:#fff;box-shadow:5px 5px 0 #14100F;}
-  .topnav a.cta:active{box-shadow:1px 1px 0 #14100F;}
-  .topnav a.active{background:var(--yellow);color:#14100F;}
-  .topnav a.cta.active{background:var(--yellow);color:#14100F;}
-  .nav-actions{display:flex;gap:8px;align-items:center;flex:none;margin-left:4px;}
-  /* sound toggle: always visible in the fixed nav, mobile + PC */
-  .sound-btn{
-    font-family:var(--display);font-size:15px;
-    background:#14100F;color:var(--yellow);border:3px solid #14100F;
-    border-radius:999px;padding:8px 16px;min-height:48px;
-    display:inline-flex;align-items:center;gap:8px;
-    box-shadow:4px 4px 0 rgba(20,16,15,.35);
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
-  }
-  .sound-btn:hover{box-shadow:5px 5px 0 rgba(20,16,15,.35);}
-  .sound-btn[aria-pressed="true"]{background:var(--yellow);color:#14100F;}
-  .sound-btn:active{transform:translate(2px,2px) scale(.96);box-shadow:1px 1px 0 rgba(20,16,15,.35);}
-  /* hamburger (mobile / tablet) */
-  .menu-btn{
-    display:none;width:48px;height:48px;min-height:48px;flex:none;
-    background:#FFFDF7;border:3px solid #14100F;border-radius:50%;
-    box-shadow:3px 3px 0 #14100F;padding:0;
-    flex-direction:column;align-items:center;justify-content:center;gap:5px;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out);
-  }
-  @media (hover:hover) and (pointer:fine){ .menu-btn:hover{box-shadow:4px 4px 0 #14100F;} }
-  .menu-btn:active{transform:translate(2px,2px) scale(.94);box-shadow:1px 1px 0 var(--ink);}
-  .menu-btn .bar{
-    display:block;width:20px;height:3px;border-radius:3px;background:#14100F;
-    transition:transform var(--dur-state) var(--ease-out),opacity var(--dur-hover) var(--ease-out);
-  }
-  .menu-btn[aria-expanded="true"]{background:var(--yellow);}
-  .menu-btn[aria-expanded="true"] .bar{background:#14100F;}
-  .menu-btn[aria-expanded="true"] .bar:nth-child(1){transform:translateY(8px) rotate(45deg);}
-  .menu-btn[aria-expanded="true"] .bar:nth-child(2){opacity:0;}
-  .menu-btn[aria-expanded="true"] .bar:nth-child(3){transform:translateY(-8px) rotate(-45deg);}
-  /* mobile menu panel */
-  .mobile-menu{
-    display:none;
-    position:fixed;top:76px;left:12px;right:12px;z-index:79;
-    background:var(--paper);border:3.5px solid var(--ink);border-radius:24px;
-    box-shadow:8px 8px 0 var(--ink);padding:12px;
-    transform-origin:top right;
-  }
-  .mobile-menu.open{display:block;animation:menuIn var(--dur-state) var(--ease-out);}
-  @keyframes menuIn{
-    from{opacity:0;transform:translateY(-10px) scale(.985);}
-    to{opacity:1;transform:none;}
-  }
-  .mobile-menu a{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    min-height:56px;padding:12px 16px;border-radius:16px;
-    text-decoration:none;color:var(--ink);
-    font-family:var(--display);font-size:22px;
-    transition:background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out),transform var(--dur-hover) var(--ease-out);
-  }
-  .mobile-menu a + a{border-top:2px solid var(--lav);}
-  .mobile-menu a:hover,.mobile-menu a:active{background:var(--yellow);color:#14100F;}
-  .mobile-menu a:active{transform:scale(.985);}
-  .mobile-menu a.active{background:var(--pink-deep);color:#fff;}
-  .mobile-menu a .arrow{flex:none;display:inline-flex;align-items:center;}
-  section[id],footer[id]{scroll-margin-top:88px;}
-  @media (max-width:920px){
-    .topnav{display:none;}
-    .menu-btn{display:inline-flex;}
-    .nav-actions{margin-left:auto;}
-    .topbar{padding:12px;gap:8px;}
-  }
-  @media (min-width:921px){ .mobile-menu{display:none;} }
-  @media (max-width:640px){
-    .sound-btn{font-size:14px;padding:8px 12px;}
-    .sound-btn .sound-word{display:none;}
+/* ---------- pill nav (v30) ----------
+   ONE floating white pill, black border, centred at top: MENU |
+   popbery wordmark. No right item — there is no Contact section
+   any more, so CONTACT would be a dead link, and Popbery has no
+   shop (never a shop/cart item). The wordmark is centred by the
+   empty spacer balancing the MENU button. The pill is fixed, so it
+   stays while the hero zooms and the red section scrolls in. */
+.pillnav{
+  position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:80;
+  display:flex;align-items:center;gap:16px;
+  background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
+  box-shadow:4px 4px 0 #14100F;
+  padding:8px 20px;min-height:56px;
+}
+.pill-menu{
+  background:none;border:none;padding:0;min-height:44px;min-width:44px;
+  font-family:var(--display);font-weight:800;font-size:20px;
+  letter-spacing:.04em;text-transform:uppercase;color:#14100F;
+  display:inline-flex;align-items:center;justify-content:flex-start;
+  flex:1;
+}
+.pill-menu:active{transform:translateY(1px) scale(.97);}
+.pill-wordmark{
+  flex:none;display:inline-flex;align-items:center;min-height:44px;
+  padding:4px 8px;text-decoration:none;
+}
+.pill-wordmark img{display:block;height:34px;width:auto;}
+.pill-wordmark:active{transform:translateY(1px) scale(.97);}
+.pill-spacer{flex:1;min-width:44px;}
+section[id]{scroll-margin-top:88px;}
+/* MENU panel: the only two destinations left on the page. No links
+   to the removed sections. */
+.pill-menu-panel{
+  position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:79;
+  display:none;min-width:240px;
+  background:#FFFDF7;border:3px solid #14100F;border-radius:20px;
+  box-shadow:6px 6px 0 #14100F;padding:8px;
+}
+.pill-menu-panel.open{display:block;animation:menuIn var(--dur-state) var(--ease-out);}
+@keyframes menuIn{
+  from{opacity:0;transform:translateX(-50%) translateY(-8px);}
+  to{opacity:1;transform:translateX(-50%) translateY(0);}
+}
+.pill-menu-panel a{
+  display:flex;align-items:center;min-height:48px;padding:8px 16px;
+  font-family:var(--display);font-weight:800;font-size:22px;color:#14100F;
+  text-decoration:none;border-radius:12px;
+}
+.pill-menu-panel a + a{border-top:2px solid var(--lav);}
+.pill-menu-panel a:hover,.pill-menu-panel a:active{background:var(--yellow);color:#14100F;}
+  .hero-scroll{
+    height:120vh;position:relative;
+    /* v30 scroll story: the scroll stage's own background is the RED
+       of the red section (#E5232E), not the dusty hero colour. It is
+       the floor the pinned hero sits on: after the pin ends, the
+       20vh of stage below the 100svh hero slides into view between
+       the (now red) hero and the red section — a dusty floor there
+       would flash a grey band between two reds. At load it is never
+       visible: the hero covers the viewport. */
+    background:#E5232E;
   }
 
-  /* ---------- hero scroll-zoom stage ---------- */
-  /* v26 §4: 120vh, not 210vh. The 210vh container parked the sticky
-     hero 990px below the viewport after the ScrollTrigger pin ended
-     (container height − hero height), so ~1 viewport of scrolling
-     showed nothing but flat lavender between the hero and the
-     marquee — a real blank band, measured live. 120vh leaves 180px
-     of park travel (vs 990px) and keeps 20vh of sticky room for the
-     no-ScrollTrigger fallback. The pin itself (150% of viewport)
-     and the zoom are untouched. */
-  .hero-scroll{height:120vh;position:relative;background:var(--hero-bg);}
-  .hero{
-    position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
-    background:var(--hero-bg);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding-top:clamp(80px,9vh,96px);padding-bottom:96px;
-  }
-  /* v28 comparison — MASCOT PEEK, stacking: the headline block is
-     z-index 5 and the stage is now z-index 6, so the stage paints OVER
-     the bottom of the POPBERY letters (the peek — run-2 screenshots
-     proved the old layering hid it: the stage's 24px of overlap sat
-     under the headline block and never showed). The scroll-zoom still
-     owns the mega's scale, and on scroll the mascot slides 58vh down
-     and away (--mascot-y), so the overlap is a rest-state look only. */
+/* ---------- hero (v30) ----------
+   The hero is a 100svh sticky stage. First paint is the composed
+   first frame, static — no timed entrance any more (v29's masked
+   rise is deleted: the brief requires the frame fully composed at
+   load). Motion is scroll-driven and it is a SCENE CHANGE, not a
+   zoom-and-stay: the headline scales up AND slides up out of the
+   frame, the mascot slides down/out, the bleed line fades, the
+   background sweeps dusty-grey -> RED — and the red character
+   section then arrives as a new scene on the same red. The mascot's
+   own bob/wave life runs underneath. */
+.hero{
+  position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;
+  background:var(--hero-bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding-top:84px;
+}
   .hero-headline{
     position:relative;flex:none;display:flex;flex-direction:column;
     align-items:center;justify-content:center;pointer-events:none;z-index:5;
     text-align:center;padding:0 8px;
     transform:translate(calc(var(--px) * 4px),var(--head-y,0px));
   }
-  /* v29-unslop: the ambient bg canvas (particle P + orbit + drifting
-     debris) is deleted — decorative filler. Only the fg canvas
-     remains, for tap bursts above the stage (so taps on the mascot
-     stay visible) — v28 run-3 raised it over the headline too,
-     since the peek put the stage at z-index 6. Bursts are direct
-     feedback to a tap, not ambient decoration. */
-  .particle-canvas{
-    position:absolute;inset:0;width:100%;height:100%;
-    pointer-events:none;display:block;
-  }
-  /* v28 run-3: fg is z-index 7, above the stage (6) — the peek put
-     the stage over the headline, so the old z-index 4 would have
-     hidden tap bursts behind the mascot disc. Bursts are tiny
-     fading particles; drawing them over the headline is harmless. */
-  .particle-fg{z-index:7;}
-  .hero-eyebrow{
-    display:inline-block;margin:0 0 12px;
-    font-family:var(--mono);
-    font-weight:600;font-size:12px;
-    color:#14100F;background:var(--yellow);
-    border:2.5px solid #14100F;border-radius:999px;
-    padding:8px 16px;box-shadow:3px 3px 0 #14100F;
-    opacity:var(--fade,1);
-  }
-  /* soft settle-in, no overshoot and no fade — the headline stays
-     fully legible from the first frame. v29: the old headIn (a
-     -14px drift on the whole headline block) is deleted — the
-     headline entrance is now the masked rise on .mega-rise below
-     (FP's entrance), and the block itself never moves. */
-  /* Base size is capped so the 1.6x scroll-zoom still fits the viewport
-     width at every aspect ratio — zoomed headline never clips. Barlow
-     Condensed 900, "I'm Poppy!" measured 821px wide at 198px (rendered,
-     in-browser), so 1.6x zoom ≈ 1,314px at 1440px wide — still fits.
-     v28 comparison: leading .82 + tracking .02em on desktop (headline
-     dominates, FP-tight). Mobile keeps letter-spacing:0 — the mobile
-     size is 72px: "I'm Poppy!" at 92px measured 363px (93% of a 390px
-     viewport, edge-to-edge); at 72px it measures ~284px (73%) with
-     clear margins both sides — the same proportion FP's "I'm fly!" had
-     at 108px (285px). See BUILD-NOTES.md §2. v29: the headline colour
-     is FP's Hi-Vis Yellow #f4ed36 (the brief's first-frame palette);
-     the rest of the site keeps Popbery yellow #FFD91A. */
-  .hero-headline .mega{
-    position:relative;z-index:2;
-    font-weight:900;line-height:.82;letter-spacing:.02em;margin:0;
-    font-size:min(18.5vw,22vh,320px);
-    color:#f4ed36;
-    -webkit-text-stroke:3px var(--ink);
-    text-shadow:8px 8px 0 var(--ink);
-    transform:scale(var(--zoom));
-    will-change:transform;
-    white-space:nowrap;
-  }
-  /* The headline is ONE plain-text element now (v25). The old
-     per-letter spans and their stagger / wave keyframes are
-     deleted — the staggered entrance dance and the infinite wave
-     are gone for good. v29: the entrance is the masked rise on
-     .mega-rise (its parent), so this element keeps only the
-     scroll-zoom scale. */
-  .hero-headline .mega{pointer-events:auto;touch-action:pan-y;}
-  /* second headline line sits below the mascot, in its own clear band */
-  .mega2{
-    font-family:var(--display);line-height:.95;letter-spacing:.03em;
-    font-size:min(4.6vw,5.5vh,56px);
-    color:#fff;-webkit-text-stroke:2px #14100F;
-    text-shadow:4px 4px 0 #14100F;
-    transform:translateX(calc(var(--px) * 6px)) scale(calc(var(--zoom) * .92));
-    will-change:transform;
-    margin:12px 0 0;position:relative;z-index:5;text-align:center;
-    white-space:nowrap;pointer-events:none;
-  }
 
-  /* ================================================================
-     v29 — FIRST-FRAME ENTRANCE (FP's entrance, one quick rise)
-     There is NO intro any more: js/intro.js is deleted, the staged
-     black → white → pink beats are gone, and so are Skip / Replay /
-     Escape-skip / re-scroll replay. The page loads DIRECTLY into
-     the hero — first paint IS the settled hero (violet stage,
-     yellow headline, mascot centre). The entrance is three short
-     CSS animations that settle in ~1.3 s and then never run again:
-       .mega-rise  masked translate-up + slight rotate (FP's
-                   headline entrance: the text rises out of the
-                   overflow-hidden .mega-mask, letters into place)
-       .stage     pop/scale in through the headline (stageIn,
-                   already existed — it was suppressed by the old
-                   html.js rule while the intro owned the entrance)
-       .hero-subline / .hero-options / .mega2  small rise + fade,
-                   staggered just behind the mascot
-     Nothing here hides anything at rest: every animation uses
-     fill-mode backwards only, so if animations are off the hero
-     is simply visible in its final state. The scroll-zoom still
-     owns .mega's scale (nested inside .mega-rise, so the two
-     never fight) and .stage's var-driven transform (stageIn's
-     `to` is transform:none, so the var transform takes over
-     cleanly once it finishes).
-     ================================================================ */
-  /* Masked headline rise. The mask needs bottom padding: the
-     headline's line-height is .82, so the descender of the "y" in
-     "Poppy!" (9th glyph, near the right end, outside the disc's
-     span) paints below the h1's border box — .25em of bottom
-     padding keeps it unclipped at rest (verified by screenshot,
-     see BUILD-NOTES.md §3). The rise starts at translateY(145%)
-     so the text is fully below the mask's bottom edge at t=0. */
-  .mega-mask{
-    display:block;overflow:hidden;
-    padding:.08em .12em .25em;margin:-.08em -.12em -.25em;
-  }
-  .mega-rise{
-    display:block;will-change:transform;
-    animation:megaRise .9s var(--ease-out) .05s backwards;
-  }
-  @keyframes megaRise{
-    from{transform:translateY(145%) rotate(4deg);}
-    to{transform:translateY(0) rotate(0deg);}
-  }
-  /* Subline / options / second line: one small rise + fade each,
-     staggered just behind the mascot. The `to` states repeat each
-     element's resting transform so the animation hands back
-     cleanly (mega2's resting transform carries the scroll-zoom). */
-  .hero-subline{animation:subIn .6s var(--ease-out) .55s backwards;}
-  .hero-options{animation:subIn .6s var(--ease-out) .65s backwards;}
-  .mega2{animation:mega2In .6s var(--ease-out) .7s backwards;}
-  @keyframes subIn{
-    from{opacity:0;transform:translateY(24px);}
-    to{opacity:1;transform:translateY(0);}
-  }
-  @keyframes mega2In{
-    from{opacity:0;transform:translateX(calc(var(--px) * 6px)) translateY(16px) scale(calc(var(--zoom) * .92));}
-    to{opacity:1;transform:translateX(calc(var(--px) * 6px)) scale(calc(var(--zoom) * .92));}
-  }
-  /* Hero subline — v29: FP's verbatim subline (client instruction).
-     Dropped to 48px max in v28 (was 80px — nearly as tall as the
-     headline) so the headline dominates the way FP's does. One line
-     at 1440px (~660px wide at 48px) and at 390px (23px floor ≈
-     345px wide); measured live after the change, not assumed.
-     Moved BELOW the stage in v28 (see index.html) so the stage can
-     overlap the headline without the subline crossing the mascot's
-     face. Direct flex child of .hero now, so it needs flex:none;
-     z-index 4 keeps it under the stage (6) and the headline block
-     (5) — at rest it never overlaps either, and on scroll-zoom the
-     growing headline covers it. v29: it enters with the subIn rise
-     (see the v29 entrance block above). */
-  .hero-subline{
-    position:relative;z-index:4;flex:none;
-    font-family:"Archivo",system-ui,sans-serif;font-weight:800;
-    font-size:clamp(23px,3.4vw,48px);line-height:1.04;
-    color:#000000;margin:16px 0 0;text-align:center;
-    white-space:nowrap;will-change:transform,opacity,clip-path;
-  }
-  /* Hero options — v29: FP's verbatim options title (client
-     instruction); the four chips stay Popbery's own service areas
-     and now link to Services. Chips name the four service areas,
-     each carrying the square lips mark. */
-  .hero-options{
-    position:relative;z-index:5;flex:none;
-    display:flex;flex-direction:column;align-items:center;gap:12px;
-    margin-top:12px;will-change:transform,opacity;
-  }
-  /* v26 §3: Barlow 900 (not 800) — the options title is display
-     voice at the headline's weight, so it reads as one family with
-     POPBERY and stays dominant on the pink beat; Archivo 800 was
-     explored (335px wide, wrong voice) and not chosen. 30px desktop
-     / 26px mobile, one line everywhere. */
-  .hero-options-title{
-    margin:0;font-family:var(--display);font-weight:900;
-    font-size:30px;line-height:1;letter-spacing:.01em;color:#14100F;
-    text-align:center;white-space:nowrap;
-  }
-  /* square lips mark inside each chip: 20px, round, so the chip
-     reads as a mark, not a text label. (No hover spin — unslop:
-     hover is colour/surface only.) */
-  .chip-mark{
-    width:20px;height:20px;flex:none;border-radius:50%;
-  }
-  .hero-options-list{
-    list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;
-    justify-content:center;gap:12px;
-  }
-  .hero-option-chip{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    min-height:48px;padding:12px 24px;border-radius:999px;
-    background:#ffffff;color:#000000;border:3px solid #14100F;
-    box-shadow:3px 3px 0 #14100F;text-decoration:none;
-    font-family:"Archivo",system-ui,sans-serif;font-weight:500;font-size:18px;line-height:1;
-    white-space:nowrap;will-change:transform,opacity;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out);
-  }
-  /* v26 §4 exploration, kept (v29-unslop: lift removed): chip
-     hover/press feedback. The chips are spans, no click action, so
-     this is delight, not a control state — the yellow follows the
-     site's everywhere-hover language (nav links, colour rows, menu
-     items all go yellow). Explored and NOT chosen: scale 1.04 +
-     pink bg / white text — it works, but it duplicates the
-     mascot's pink. Press is near-instant, release eases back at
-     the hover duration. */
-  .hero-option-chip:hover{box-shadow:5px 6px 0 #14100F;background:var(--yellow);}
-  .hero-option-chip:active{transform:translateY(1px) scale(.97);box-shadow:1px 1px 0 #14100F;transition-duration:var(--dur-press);}
-  /* v29: Skip and Replay are DELETED with the intro — there is no
-     staged show to skip or replay. The first frame is the hero
-     itself, so neither control exists anywhere in the build.
-     (The ≤640px Skip/Replay rules that lived here are deleted too;
-     the sound-btn mobile rules live in the topbar block.) */
-  /* flying deco — Area 4: each of the 9 cherries/stars/planes flies
-     its OWN path (flyPath1..9): irregular waypoint spacing so speed
-     surges and lingers instead of running on rails, its own vertical
-     wander, rotation range and scale breathing, plus its own inner
-     wobble type/period/phase on the svg. Depth (--depth, set inline)
-     drives parallax: near flyers (big, opaque, shadowed) shift most
-     against scroll, far flyers (small, softer) barely move.
-     z-index 2 keeps every flyer BEHIND the stage (3) and headline
-     (5), so one can never cover the mascot's face or the letters.
-     Negative delays: all 9 are already mid-flight, spread across
-     the hero, in the first frame. */
-  .deco{position:absolute;z-index:2;pointer-events:none;left:0;will-change:transform;
-    opacity:calc(var(--fade,1) * var(--fly-o,1));
-    margin-left:calc(var(--px) * var(--depth,16) * -1px);
-    margin-top:calc(var(--py) * var(--depth,16) * -.66px + var(--scroll-p) * var(--depth,16) * -1.35px);}
-  /* inner wobble: type by class, period/phase inline per flyer */
-  .deco svg{display:block;will-change:transform;
-    animation-duration:var(--wob-dur,3.4s);
-    animation-delay:var(--wob-delay,0s);
-    animation-iteration-count:infinite;}
-  /* v28 comparison — THINNER HERO: 9 flying deco -> 4 (d1 cherries,
-     d3 + d7 paper planes, d5 pink star). The rest are hidden, not
-     deleted from the markup, so the count can come back if wanted. */
-  .deco.d2,.deco.d4,.deco.d6,.deco.d8,.deco.d9{display:none;}
-  .deco.wob-rock svg{animation-name:wobRock;animation-timing-function:ease-in-out;}
-  .deco.wob-bob svg{animation-name:wobBob;animation-timing-function:ease-in-out;}
-  .deco.wob-bank svg{animation-name:wobBank;animation-timing-function:ease-in-out;}
-  @keyframes wobRock{
-    0%,100%{transform:rotate(-13deg) translateY(2px);}
-    35%{transform:rotate(6deg) translateY(-7px);}
-    68%{transform:rotate(13deg) translateY(-2px);}
-  }
-  @keyframes wobBob{
-    0%,100%{transform:translateY(3px) rotate(-6deg) scale(1.05,.95);}
-    45%{transform:translateY(-10px) rotate(5deg) scale(.96,1.05);}
-    72%{transform:translateY(-3px) rotate(9deg) scale(1,1);}
-  }
-  @keyframes wobBank{
-    0%,100%{transform:rotate(-7deg) translate(0,3px) scaleY(.94);}
-    40%{transform:rotate(4deg) translate(4px,-6px) scaleY(1);}
-    75%{transform:rotate(10deg) translate(-3px,-1px) scaleY(.9);}
-  }
-  /* one path per flyer; duration/delay/depth are inline per element */
-  .deco.d1{animation:flyPath1 linear infinite;}
-  .deco.d2{animation:flyPath2 linear infinite;}
-  .deco.d3{animation:flyPath3 linear infinite;}
-  .deco.d4{animation:flyPath4 linear infinite;}
-  .deco.d5{animation:flyPath5 linear infinite;}
-  .deco.d6{animation:flyPath6 linear infinite;}
-  .deco.d7{animation:flyPath7 linear infinite;}
-  .deco.d8{animation:flyPath8 linear infinite;}
-  .deco.d9{animation:flyPath9 linear infinite;}
-  /* d1 near roundel, rightward: deep swoops, wide tilt, grows as it nears */
-  @keyframes flyPath1{
-    0%{transform:translate(-14vw,2vh) rotate(-14deg) scale(.94);animation-timing-function:cubic-bezier(.3,.6,.4,1);}
-    13%{transform:translate(7vw,-5.5vh) rotate(9deg) scale(1.02);animation-timing-function:cubic-bezier(.5,0,.7,.4);}
-    29%{transform:translate(24vw,3.5vh) rotate(-8deg) scale(1.1);animation-timing-function:cubic-bezier(.25,.7,.35,1);}
-    47%{transform:translate(47vw,-6.5vh) rotate(13deg) scale(1.04);}
-    58%{transform:translate(60vw,1vh) rotate(-4deg) scale(.97);animation-timing-function:cubic-bezier(.4,0,.6,1);}
-    76%{transform:translate(85vw,-4vh) rotate(10deg) scale(1.08);}
-    100%{transform:translate(116vw,2.5vh) rotate(-12deg) scale(.95);}
-  }
-  /* d2 mid star, leftward: shallow lazy arcs, gentle counter-tilt */
-  @keyframes flyPath2{
-    0%{transform:translate(116vw,-1vh) rotate(10deg) scale(1);}
-    18%{transform:translate(90vw,3vh) rotate(-6deg) scale(.94);animation-timing-function:cubic-bezier(.35,.65,.4,1);}
-    36%{transform:translate(68vw,-3.5vh) rotate(8deg) scale(1.06);}
-    55%{transform:translate(47vw,2vh) rotate(-10deg) scale(.98);animation-timing-function:cubic-bezier(.5,0,.65,.5);}
-    71%{transform:translate(28vw,-2.5vh) rotate(5deg) scale(1.04);}
-    88%{transform:translate(8vw,3.5vh) rotate(-7deg) scale(.95);}
-    100%{transform:translate(-14vw,-1vh) rotate(9deg) scale(1);}
-  }
-  /* d3 near plane, rightward + fast: climbs, dips, banks hard */
-  @keyframes flyPath3{
-    0%{transform:translate(-16vw,5vh) rotate(6deg) scale(.92);animation-timing-function:cubic-bezier(.2,.7,.3,1);}
-    16%{transform:translate(12vw,-4vh) rotate(-9deg) scale(1.03);}
-    31%{transform:translate(31vw,2.5vh) rotate(4deg) scale(1.12);animation-timing-function:cubic-bezier(.55,0,.7,.45);}
-    52%{transform:translate(58vw,-7vh) rotate(-12deg) scale(1.05);}
-    66%{transform:translate(73vw,-1vh) rotate(7deg) scale(.98);animation-timing-function:cubic-bezier(.3,.6,.4,1);}
-    84%{transform:translate(97vw,-5vh) rotate(-8deg) scale(1.06);}
-    100%{transform:translate(118vw,3vh) rotate(5deg) scale(.94);}
-  }
-  /* d4 mid roundel, leftward: bouncy hops, squashy scale rhythm */
-  @keyframes flyPath4{
-    0%{transform:translate(116vw,3vh) rotate(-9deg) scale(1.02);}
-    14%{transform:translate(96vw,-4.5vh) rotate(11deg) scale(.95);animation-timing-function:cubic-bezier(.4,0,.55,1);}
-    33%{transform:translate(74vw,4vh) rotate(-13deg) scale(1.07);}
-    49%{transform:translate(56vw,-3vh) rotate(7deg) scale(.96);animation-timing-function:cubic-bezier(.25,.75,.35,1);}
-    68%{transform:translate(33vw,5vh) rotate(-10deg) scale(1.05);}
-    85%{transform:translate(13vw,-4vh) rotate(12deg) scale(.97);}
-    100%{transform:translate(-14vw,2vh) rotate(-8deg) scale(1.02);}
-  }
-  /* d5 far star, rightward + slow: tiny wander, barely tilts */
-  @keyframes flyPath5{
-    0%{transform:translate(-12vw,0) rotate(-4deg) scale(.97);}
-    22%{transform:translate(18vw,-2vh) rotate(3deg) scale(1.02);animation-timing-function:cubic-bezier(.45,.1,.55,.9);}
-    44%{transform:translate(45vw,1.5vh) rotate(-3deg) scale(.99);}
-    63%{transform:translate(67vw,-2.5vh) rotate(4deg) scale(1.03);animation-timing-function:cubic-bezier(.4,.2,.6,.8);}
-    82%{transform:translate(92vw,1vh) rotate(-2deg) scale(.98);}
-    100%{transform:translate(114vw,-1vh) rotate(3deg) scale(1);}
-  }
-  /* d6 far-mid roundel, leftward: long low swells along the bottom */
-  @keyframes flyPath6{
-    0%{transform:translate(115vw,1vh) rotate(7deg) scale(1);}
-    20%{transform:translate(88vw,-3vh) rotate(-5deg) scale(1.05);animation-timing-function:cubic-bezier(.3,.65,.45,1);}
-    41%{transform:translate(61vw,2.5vh) rotate(9deg) scale(.96);}
-    59%{transform:translate(42vw,-2vh) rotate(-8deg) scale(1.03);animation-timing-function:cubic-bezier(.5,.05,.6,.95);}
-    79%{transform:translate(18vw,3vh) rotate(6deg) scale(.98);}
-    100%{transform:translate(-13vw,-1vh) rotate(-6deg) scale(1.01);}
-  }
-  /* d7 mid-near plane, rightward: high line, swooping dives */
-  @keyframes flyPath7{
-    0%{transform:translate(-15vw,-2vh) rotate(-5deg) scale(.95);}
-    15%{transform:translate(9vw,4.5vh) rotate(9deg) scale(1.04);animation-timing-function:cubic-bezier(.2,.75,.3,1);}
-    34%{transform:translate(35vw,-4.5vh) rotate(-11deg) scale(1.1);}
-    50%{transform:translate(52vw,3vh) rotate(6deg) scale(1);animation-timing-function:cubic-bezier(.55,0,.7,.4);}
-    70%{transform:translate(78vw,-5.5vh) rotate(-9deg) scale(1.07);}
-    87%{transform:translate(99vw,2vh) rotate(8deg) scale(.97);}
-    100%{transform:translate(117vw,-3vh) rotate(-6deg) scale(.96);}
-  }
-  /* d8 far star, leftward + slow: small drift, soft scale pulse */
-  @keyframes flyPath8{
-    0%{transform:translate(114vw,1.5vh) rotate(5deg) scale(1.02);}
-    24%{transform:translate(84vw,-1.5vh) rotate(-4deg) scale(.96);animation-timing-function:cubic-bezier(.45,.15,.55,.85);}
-    46%{transform:translate(56vw,2vh) rotate(6deg) scale(1.04);}
-    67%{transform:translate(31vw,-2vh) rotate(-5deg) scale(.97);animation-timing-function:cubic-bezier(.4,.2,.6,.8);}
-    86%{transform:translate(9vw,1.5vh) rotate(4deg) scale(1.01);}
-    100%{transform:translate(-12vw,-1vh) rotate(-4deg) scale(.99);}
-  }
-  /* d9 far roundel, rightward + slowest: near-still hover-drift */
-  @keyframes flyPath9{
-    0%{transform:translate(-12vw,1vh) rotate(-6deg) scale(.98);}
-    26%{transform:translate(22vw,-1.5vh) rotate(4deg) scale(1.02);animation-timing-function:cubic-bezier(.5,.1,.5,.9);}
-    48%{transform:translate(49vw,2vh) rotate(-5deg) scale(.97);}
-    71%{transform:translate(76vw,-2vh) rotate(6deg) scale(1.03);animation-timing-function:cubic-bezier(.45,.2,.55,.8);}
-    100%{transform:translate(113vw,1vh) rotate(-5deg) scale(.99);}
-  }
-  /* mascot stage — sized so the full rest-state hero (eyebrow +
-     headline + stage + subline + options + mega2) fits 100svh at
-     1440x900. v28 comparison — MASCOT PEEK: the subline moved BELOW
-     the stage (see index.html), so the stage pulls UP over the
-     headline (margin-top:-110px desktop, -70px mobile) and the ring
-     + disc overlap the bottom of the POPBERY letters, FP-style.
-     Tuned in run 4: the first pull-up (-130px / -100px) measured a
-     102px disc overlap on desktop and 71px on mobile — the B was
-     ~90% hidden on phones and the word read "PO...Y". Backed off
-     so the disc overlaps ~80px desktop / ~40px mobile: the peek is
-     still unmissable, but the letters' lower halves show and
-     POPBERY stays readable. The face itself starts ~73px into the
-     stage, so it sits just below the letters, peeking out from
-     behind them — never covered. The stack height is ~unchanged:
-     the stage's pull-up is paid back by the subline leaving the
-     headline block. */
-  .stage{
-    position:relative;z-index:6;flex:none;
-    width:min(26vh,280px,62vw);aspect-ratio:1/1;
-    transform:translate(calc(var(--px) * 12px),calc(var(--mascot-y) + var(--py) * 8px)) scale(var(--mascot-scale)) rotate(var(--mascot-rot,0deg));
-    will-change:transform;
-    /* v28 comparison — MASCOT PEEK (fixed in the run-3 pass): the
-       first peek (-80px, stage z-index 3) did NOT show — the headline
-       block's z-index 5 painted over the stage's 24px of overlap,
-       and the subline (still inside the headline block) grazed the
-       lips' top edge. Now the stage is z-index 6 (above the headline
-       block) and pulls up -110px, and the subline lives below the
-       stage, so the ring + disc visibly overlap the letters while
-       the face stays clear. (Run-4 tune: -130px hid the B almost
-       fully on phones; -110px keeps the peek while the letters
-       stay readable.) Entrance uses fill backwards only, so the
-       scroll transform above takes over cleanly once it finishes. */
-    margin-top:-110px;
-    animation:stageIn .95s var(--ease-out) .15s backwards;
-  }
-  @keyframes stageIn{
-    from{opacity:0;transform:translateY(46px) scale(.68) rotate(-7deg);}
-    to{opacity:1;transform:none;}
-  }
-  /* pulsing cream disc the mascot rides on — centre of the hero */
-  .stage::before{
-    content:"";position:absolute;inset:12.5%;border-radius:50%;z-index:0;
-    background:#FFF6E9;border:3.5px solid #14100F;
-    box-shadow:7px 7px 0 rgba(20,16,15,.55);
-  }
-  /* second orbit: a static dashed circle (v29-unslop: the 20s
-     counter-rotation is deleted — looping motion with no reason).
-     It sits in its own clear band — inset 9% puts it between the
-     cream disc (inset 12.5%) and the inner edge of the ring letters
-     (~inset 5.5%), so it never crosses the headline, the ring text
-     or the mascot's face. */
-  .stage::after{
-    content:"";position:absolute;inset:9%;border-radius:50%;z-index:0;
-    border:3.5px dashed rgba(20,16,15,.62);
-    will-change:transform;
-  }
-  @media (prefers-color-scheme: dark){ .stage::after{border-color:rgba(255,246,233,.68);} }
-  .ring{
-    position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;
-    /* v29-unslop: the ring text is static now — the 12s spin is
-       deleted (looping motion with no reason). The ring still sits
-       at its own depth inside the stage via margin. */
-    margin-left:calc(var(--px) * -7px);
-    margin-top:calc(var(--py) * -5px + var(--scroll-p) * -8px);
-  }
-  /* v28 comparison: ring text is YELLOW #FFD91A (matching the
-     yellow headline) with a thick ink outline (paint-order:stroke),
-     so it reads on the violet stage and on the pink mid-scroll
-     alike — bare ink text measured near-invisible on dark
-     backgrounds. The dots stay pink. */
-  .ring text{
-    font-family:var(--display);
-    font-size:30px;letter-spacing:7px;fill:#FFD91A;
-    stroke:#14100F;stroke-width:6px;paint-order:stroke;
-  }
-  .ring .dot{fill:var(--pink);}
-  .mascot-wrap{
-    position:absolute;inset:12%;z-index:2;
-    display:flex;align-items:center;justify-content:center;
-    /* v29: this IS the bob now, not a fallback. js/intro.js (which
-       owned the GSAP bob) is deleted, so the 1.0s two-step clock
-       below runs the mascot's step illusion: full step at 25%
-       (−12px, +2°), half step at 75% (−6px, −2°), rock ±6px.
-       Same values the GSAP loop used (v26 §4), so the motion is
-       unchanged — only the driver moved from JS to CSS. Mobile
-       amplitude is 8px/4px, redefined in the ≤640px block below. */
-    animation:mascotFloat 1s ease-in-out infinite;
-  }
-  @keyframes mascotFloat{
+/* v30 — HEADLINE: "I'M POPPY!" all caps, Barlow Condensed 900, flat
+   lemon-yellow #f4ed36, NO shadow, NO outline, NO stroke, one line,
+   centred in the top third. Gap fix (11 Dec): the cap is reduced
+   from min(20.8vw,33vh,310px) to min(16vw,24vh,240px) — FP's own
+   letters are ~17% of viewport height; v30's 297px cap was ~27%.
+   Measured (headless, real font): at 300px the line is 1232px wide;
+   at 216px (1440x900, the caps below) ~889px — 62% of a 1440px
+   viewport, cap height ~177px ≈ 20% vh. Mobile keeps its own sizes
+   (72px/68px, 72–74% vw — FP's own mobile proportion).
+   The scroll-zoom still owns the scale (3x desktop / 2.6x mobile) but ONLY as the
+   exit motion: the headline scales up AS it slides up out of the
+   frame (--head-y, -80vh at full scroll) and fades with the rest
+   of the first-frame cast (--fade, done by 62% of the scroll). */
+.hero-headline .mega{
+  position:relative;z-index:2;
+  font-weight:900;line-height:.82;letter-spacing:.02em;margin:0;
+  font-size:min(16vw,24vh,240px);
+  color:#f4ed36;
+  transform:scale(var(--zoom));
+  opacity:var(--fade,1);
+  will-change:transform;
+  white-space:nowrap;
+  pointer-events:auto;touch-action:pan-y;
+}
+
+/* v30 — MASCOT: a plain image below the headline, ~380px wide
+   desktop (min(380px,45vw)), centred, its top just touching /
+   overlapping the bottom of the headline letters (margin-top:-94px).
+   Gap fix (11 Dec): 470px was 32.6% vw @1440 vs FP's ~25.3% vw —
+   380px is 26.4% vw, and the face still reads clearly at that size
+   (big eyes/smile/wave verified in the settled screenshot, see
+   BUILD-NOTES §12). Mobile scales by the same factor (45vw:
+   ~176px @390, ~162px @360). The -94px is measured, not guessed:
+   the cutout PNG carries 22.7% transparent padding above the
+   visible lips (alpha bbox top 491px of 2160px), so at 380px wide
+   ~86px of the box is invisible — the box overlaps the headline
+   by ~94px so the VISIBLE lips/hand just overlap the letters'
+   bottom edge by ~8px.
+   NO stage disc, NO ring text, NO badge, NO button, NO peek
+   overlap. The life below is v29's exact motion, only the driver
+   moved: the 1.0s two-step bob (mascotFloat, full step -12px/+2deg,
+   half step -6px/-2deg) now runs on .mascot-float; the 4s travel
+   (mascotBreath, +/-22px desktop / +/-15px mobile) still rides
+   .mascot-breath; wave (3.2s) and blink (4.1s) unchanged. The
+   scroll slide/fade (--mascot-y / --mascot-scale / --mascot-rot /
+   --fade, set by js/main.js) lives on .hero-mascot, so it never
+   fights the bob. The mascot slides down/out (58vh) AND fades
+   with the first-frame cast (--fade) — it leaves the scene, it
+   does not linger cropped at the bottom. */
+.hero-mascot{
+  position:relative;z-index:3;flex:none;
+  width:min(380px,45vw);
+  margin-top:-94px;
+  transform:translateY(var(--mascot-y,0px)) scale(var(--mascot-scale,1)) rotate(var(--mascot-rot,0deg));
+  opacity:var(--fade,1);
+  will-change:transform;
+}
+.mascot-float{display:block;width:100%;animation:mascotFloat 1s ease-in-out infinite;}
+@keyframes mascotFloat{
     0%,100%{transform:translate(0,0) rotate(0deg);}
     25%{transform:translate(-6px,-12px) rotate(2deg);}
     50%{transform:translate(0,0) rotate(0deg);}
     75%{transform:translate(6px,-6px) rotate(-2deg);}
   }
-  .mascot-btn{
-    background:none;border:none;padding:0;min-height:0;
-    width:100%;height:100%;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    transition:transform var(--dur-hover) var(--ease-out);
-  }
-  .mascot-btn:active{transform:scale(.96);}
-  /* soft ground shadow: sibling of the floating wrap (not inside it), so
-     it stays planted on the disc while the mascot bobs above it. v26 §4:
-     same 1.0s clock as mascotFloat (was 3.6s) with the v26 shadow
-     values — narrowest/faintest (0.78 / 0.20) at the step peak,
-     widest/darkest (1.0 / 0.35) at the footfall. */
-  .mascot-shadow{
-    position:absolute;z-index:1;left:50%;bottom:15.5%;
-    width:54%;height:8%;border-radius:50%;
-    background:radial-gradient(ellipse at center,rgba(20,16,15,.34) 0%,rgba(20,16,15,.17) 46%,rgba(20,16,15,0) 72%);
-    pointer-events:none;
-    animation:mascotShadow 1s ease-in-out infinite;
-    will-change:transform,opacity;
-  }
-  @keyframes mascotShadow{
-    0%,100%{transform:translateX(-50%) scale(1);opacity:.35;}
-    25%{transform:translateX(-50%) scale(.78);opacity:.20;}
-    50%{transform:translateX(-50%) scale(1);opacity:.35;}
-    75%{transform:translateX(-50%) scale(.90);opacity:.27;}
-  }
-  /* alive layers — one wrapper per motion so blink, breathing and wave
-     compose instead of fighting over a single transform. Periods are
-     deliberately mismatched (4.6s / 3.2s / 4.1s / 1.0s bob) so the
-     combination never visibly loops. */  .mascot-breath,.mascot-wave,.mascot-blink{display:block;width:100%;will-change:transform;}
-  /* v28 polish — HERO WALK: the breath layer now also TRAVELS. The
-     mascot takes visible steps left-right across its stage (±22px
-     desktop, ±15px mobile) on a 4.0s ping-pong: 8 legs of 0.5s, each
-     leg exactly one bob half-step, so the travel is step-synced with
-     the 1.0s bob below (the CSS bob owns .mascot-wrap; this CSS
-     layer owns .mascot-breath, so the two never fight). The breath
-     scale (1 -> 1.02) rides the same keyframes. */
   .mascot-breath{
+    display:block; /* v30 breath fix (11 Dec): was an inline <span>, so its
+      transform computed but never painted — the ±22px travel was
+      invisible. display:block makes it transformable; the box is
+      width:auto inside .mascot-float (block, width:100%), so the
+      settled layout is unchanged. */
     transform-origin:50% 85%;
     animation:mascotBreath 4s ease-in-out infinite;
   }
-  @keyframes mascotBreath{
+@keyframes mascotBreath{
     0%{transform:translateX(-22px) scale(1);}
     12.5%{transform:translateX(-11px) scale(1.01);}
     25%{transform:translateX(0) scale(1.02);}
@@ -730,14 +271,11 @@
     87.5%{transform:translateX(-11px) scale(1.01);}
     100%{transform:translateX(-22px) scale(1);}
   }
-  /* wave: small -2deg..+2deg tilt oscillation pivoting at the feet so
-     the raised arm swings, then a still pause before the next wave —
-     never a constant spin, arm stays readable throughout */
   .mascot-wave{
     transform-origin:50% 88%;
     animation:mascotWave 3.2s ease-in-out infinite;
   }
-  @keyframes mascotWave{
+@keyframes mascotWave{
     0%{transform:rotate(0deg);}
     10%{transform:rotate(-2deg);}
     22%{transform:rotate(2deg);}
@@ -745,13 +283,11 @@
     46%{transform:rotate(2deg);}
     58%,100%{transform:rotate(0deg);}
   }
-  /* blink: a very brief, gentle vertical squash about the eye line
-     every ~4s — quick down and back, not a full-body squash */
   .mascot-blink{
     transform-origin:50% 28%;
     animation:mascotBlink 4.1s ease-in-out infinite;
   }
-  @keyframes mascotBlink{
+@keyframes mascotBlink{
     0%,90%,96.5%,100%{transform:scale(1,1);}
     93%{transform:scale(1.008,.94);}
   }
@@ -769,86 +305,41 @@
     will-change:transform;
     pointer-events:none;
   }
-  @keyframes mascotHop{
+@keyframes mascotHop{
     0%,100%{transform:scale(1,1);}
     25%{transform:scale(1.02,.97);}
     50%{transform:scale(1,1);}
     75%{transform:scale(.98,1.02);}
   }
-  .burst-bit{
-    position:absolute;z-index:5;border-radius:50%;
-    pointer-events:none;
-  }
-  /* v28 polish: the eyebrow enters once at load (rise + fade, one
-     easing system). v29: the tagline (.mega2) entrance moved to
-     the v29 entrance block above (its `to` state must carry the
-     scroll-zoom transform — the old mega2In here ended at
-     transform:none, which would snap the zoom scale at the end
-     of the entrance). Reduced motion stops them with the rule
-     below. */
-  .hero-eyebrow{animation:eyebrowIn .7s var(--ease-out) .1s backwards;}
-  @keyframes eyebrowIn{
-    from{opacity:0;transform:translateY(-10px);}
-    to{opacity:1;transform:none;}
-  }
-  .hero-foot{
-    position:absolute;left:0;right:0;bottom:0;z-index:4;
-    display:flex;flex-direction:column;align-items:center;gap:12px;
-    padding:0 16px 20px;text-align:center;
-    opacity:var(--fade,1);
-    animation:footIn .8s var(--ease-out) .55s backwards;
-  }
-  @keyframes footIn{
-    from{transform:translateY(28px);}
-    to{transform:none;}
-  }
-  .pop-chip b,.play-pop-chip b{display:inline-block;color:var(--pink-deep);font-size:14px;}
-  /* v26 §4: the hint is now an opaque paper pill, not bare ink text.
-     Bare #14100F at 0.75 opacity measured 1.08:1 on black (invisible)
-     and 6.38:1 on lavender. Ink on opaque paper is ~15.9:1 on every
-     hero background — violet, pink, lavender — because the pill's
-     own background never changes. (v29-unslop: the hintbounce
-     animation is deleted — looping motion with no reason.) The pill
-     fades with the rest of the hero-foot on scroll. */
-  .scroll-hint{
-    font-size:13px;font-weight:500;
-    color:#14100F;background:#FFFDF7;
-    border:2.5px solid #14100F;border-radius:999px;
-    padding:8px 16px;box-shadow:3px 3px 0 rgba(20,16,15,.45);
-  }
 
-  /* v28 comparison: the pop counter moved to the Play strip only,
-     so the hero foot is just the scroll hint, centred. */
-  @media (min-width:641px){
-    .hero-foot{flex-direction:row;align-items:center;justify-content:center;gap:16px;padding-bottom:20px;}
-  }
-
-  /* ---------- marquee ---------- */
-  .marquee{
-    background:#14100F;color:var(--yellow);
-    overflow:hidden;border-block:4px solid var(--ink);
-    padding:12px 0;position:relative;z-index:6;
-    /* v28 polish: the words fade at both edges instead of cutting
-       hard at the viewport edge, like a printed ticker. */
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
-  }
-  @media (prefers-color-scheme: dark){ .marquee{border-block-color:var(--yellow);} }
-  .marquee-track{
-    display:flex;gap:0;width:max-content;
-    /* reserve the line height before JS fills the track: no shift */
-    min-height:1.15em;
-    animation:marquee 16s linear infinite;
-    will-change:transform;
-    font-family:var(--display);
-    font-size:clamp(20px,3.4vw,32px);letter-spacing:.02em;white-space:nowrap;
-  }
-  @keyframes marquee{to{transform:translate3d(-50%,0,0);}}
-  .marquee:hover .marquee-track{animation-play-state:paused;}
-  .marquee-track span{padding:0 16px;}
-  .marquee-track .alt{color:var(--pink-soft);}
-
-  /* ---------- sections ---------- */
+/* v30 — BLEED LINE: FP's verbatim "Let me show you where we can go"
+   (client instruction), large yellow, bottom-left, cropped by the
+   viewport edge — the scroll story's next phrase, not a subhead.
+   One line at desktop (96px); on phones it wraps to two lines and
+   the viewport cuts the second line mid-glyph, exactly the FP
+   bleed. Gap fix (11 Dec): two spans — the first part large yellow,
+   the second part paler/smaller and offset (FP's staggered
+   mid-animation state: "Let" large bottom-left + "me" paler
+   bottom-centre). The line RISES on scroll (--bleed-y, driven by
+   js/main.js): it travels up through the frame as the headline
+   exits, so the transition never goes blank — it is the phrase
+   cycle, FP's actual mechanism. It fades only with --bleed-fade
+   (1 by default; the scroll leaves it at 1 and lets it exit by
+   position, so it is still partly in-frame at the end of the pin).
+   Under reduced motion both vars stay at their defaults: the line
+   rests cropped at the bottom, fully visible. */
+.hero-bleed{
+  position:absolute;left:24px;right:24px;bottom:0;z-index:3;
+  margin:0;text-align:left;
+  font-family:var(--display);font-weight:900;line-height:.9;
+  font-size:clamp(44px,6.7vw,96px);
+  color:#f4ed36;
+  transform:translateY(calc(38% + var(--bleed-y,0vh)));
+  opacity:var(--bleed-fade,1);
+  pointer-events:none;
+}
+/* second part of the bleed: paler, smaller, offset from the first */
+.hero-bleed .bleed-b{font-size:.72em;opacity:.6;margin-left:.5em;}
   section{padding:clamp(72px,10vw,132px) 20px;}
   .wrap{max-width:1120px;margin:0 auto;}
   .kicker{
@@ -857,1088 +348,6 @@
     border:2.5px solid #14100F;box-shadow:3px 3px 0 #14100F;
     padding:8px 16px;border-radius:999px;margin-bottom:20px;
   }
-  h2.big{
-    font-size:clamp(46px,7.2vw,96px);line-height:.95;font-weight:800;
-    letter-spacing:.01em;text-transform:uppercase;margin:0 0 20px;
-  }
-  p.lede{font-size:clamp(17px,2.2vw,21px);line-height:1.55;max-width:56ch;margin:0;}
-
-  /* meet / about section */
-  .meet{background:var(--pink-deep);color:#fff;position:relative;overflow:hidden;}
-    .meet .wrap{position:relative;z-index:1;}
-  .meet-deco{position:absolute;z-index:0;pointer-events:none;opacity:.9;}
-  .meet-deco.md1{top:34px;right:4%;}
-  .meet-deco.md2{bottom:120px;left:2.5%;}
-  .meet-grid{
-    display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);
-    align-items:center;
-  }
-  @media (max-width:820px){ .meet-grid{grid-template-columns:1fr;} }
-  .meet h2.big{color:#fff;text-shadow:5px 5px 0 #14100F;}
-  .meet h2.big .hl{color:var(--yellow);}
-  .meet .lede{color:#FFF0F6;font-weight:500;}
-  .meet .lede + .lede{margin-top:16px;font-size:clamp(16px,2vw,18px);color:#FFF0F6;}
-  .meet-visual{position:relative;max-width:460px;width:100%;margin:0 auto;padding:16px 12px 24px;}
-  .meet-blob{
-    background:var(--yellow);border:4px solid #14100F;border-radius:50%;
-    aspect-ratio:1/1;width:100%;
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:10px 10px 0 #14100F;
-  }
-  .meet-blob img{width:88%;height:auto;}
-  .meet-sticker{
-    position:absolute;z-index:2;
-    font-family:var(--display);
-    color:#14100F;border:3.5px solid #14100F;border-radius:999px;
-    padding:8px 16px;box-shadow:4px 4px 0 #14100F;line-height:1;white-space:nowrap;
-  }
-  .meet-sticker.s-hi{--tilt:7deg;top:0;right:2%;background:#FFFDF7;font-size:clamp(20px,3vw,27px);}
-  .meet-sticker.s-pop{--tilt:-6deg;animation-delay:.5s;bottom:2px;left:0;background:#CDC2FF;font-size:clamp(18px,2.6vw,24px);}
-  .meet-sticker.s-smile{--tilt:4deg;animation-delay:1s;bottom:12%;right:-2px;background:#fff;color:var(--pink-deep);font-size:15px;letter-spacing:.06em;}
-  .fact-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;}
-  .fact{
-    background:#14100F;color:#fff;font-weight:700;font-size:15px;
-    border-radius:14px;padding:12px 16px;border:3px solid #fff;
-  }
-  .fact b{color:var(--yellow-soft);}
-  /* wave / pop / smile trait cards */
-  .trait-grid{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
-    margin-top:clamp(36px,6vw,58px);
-  }
-  @media (max-width:820px){ .trait-grid{grid-template-columns:1fr;} }
-  .trait{
-    color:#14100F;border:3.5px solid #14100F;border-radius:24px;
-    padding:24px;box-shadow:7px 7px 0 #14100F;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-  }
-  .trait:hover{box-shadow:9px 9px 0 #14100F;}
-  .trait.t-wave{background:var(--yellow);}
-  .trait.t-pop{background:#FFFDF7;}
-  .trait.t-smile{background:#CDC2FF;}
-  .trait .t-num{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:42px;height:42px;border-radius:50%;
-    background:var(--pink-deep);color:#fff;border:3px solid #14100F;
-    font-family:var(--display);font-size:17px;
-    box-shadow:3px 3px 0 #14100F;margin-bottom:16px;
-  }
-  .trait h3{
-    font-size:clamp(24px,3vw,30px);line-height:1.05;
-    letter-spacing:-.01em;margin:0 0 12px;
-  }
-  .trait p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
-  .meet-equation{
-    margin-top:clamp(32px,5vw,44px);
-    background:#14100F;border:3.5px solid #14100F;border-radius:999px;
-    box-shadow:6px 6px 0 rgba(20,16,15,.35);
-    padding:16px 24px;text-align:center;
-    font-family:var(--display);
-    font-size:clamp(18px,3.2vw,28px);letter-spacing:.01em;color:#fff;line-height:1.3;
-  }
-  .meet-equation .eq-pop{color:var(--yellow);}
-  .meet-equation .eq-smile{color:#CDC2FF;}
-  @media (max-width:640px){
-    .meet-deco.md2{display:none;}
-    .meet-visual{padding:16px 8px 20px;}
-    .meet-equation{border-radius:24px;}
-  }
-
-  /* brand-colours — the Popbery palette */
-  .brand-colours{background:var(--lav);}
-  @media (prefers-color-scheme: dark){ .brand-colours{background:#2E2560;} }
-  .brand-colours .colour-lede{margin-top:4px;}
-  .colour-layout{
-    display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,5vw,56px);
-    align-items:start;margin-top:clamp(28px,4vw,42px);
-  }
-  @media (max-width:820px){ .colour-layout{grid-template-columns:1fr;} }
-  .preview{
-    position:sticky;top:92px;text-align:center;min-width:0;
-  }
-  @media (max-width:820px){ .preview{position:static;} }
-  .preview-stage{
-    position:relative;width:min(320px,72vw);margin:0 auto;
-  }
-  /* Per-colour system, set from each button's data attributes:
-     --disc = outer colour colour, --inner = contrasting inner disc the
-     pink mascot actually sits on (never pink), --outline = contrasting
-     mascot outline, --tint = soft colour wash over the mascot.
-     Hot Pink is pink outer / yellow inner, so the pink-on-pink
-     clash cannot recur. All four are registered <color> properties
-     transitioned together on .preview-disc with one duration/ease, so
-     disc, inner, outline and tint cross-fade in sync — the pseudo
-     elements and the img filter read the transitioning values, and
-     deliberately carry no transition of their own (a second transition
-     would chase the first and lag behind the disc). */
-  @property --disc{syntax:"<color>";inherits:true;initial-value:#FF0A6B;}
-  @property --inner{syntax:"<color>";inherits:true;initial-value:#FFD91A;}
-  @property --outline{syntax:"<color>";inherits:true;initial-value:#14100F;}
-  @property --tint{syntax:"<color>";inherits:true;initial-value:#FF0A6B;}
-  .preview-disc{
-    --disc:#FF0A6B;--inner:#FFD91A;--outline:#14100F;--tint:#FF0A6B;
-    width:100%;aspect-ratio:1/1;border-radius:50%;
-    border:4px solid #14100F;box-shadow:8px 8px 0 #14100F;
-    display:flex;align-items:center;justify-content:center;
-    background:var(--disc);
-    transition:--disc .65s cubic-bezier(.22,1,.36,1),
-               --inner .65s cubic-bezier(.22,1,.36,1),
-               --outline .65s cubic-bezier(.22,1,.36,1),
-               --tint .65s cubic-bezier(.22,1,.36,1);
-    overflow:hidden;position:relative;
-  }
-  .preview-disc::before{
-    content:"";position:absolute;inset:9%;border-radius:50%;
-    background:var(--inner);border:3.5px solid #14100F;
-  }
-  /* colour tint: a soft wash over the inner disc + mascot only,
-     cross-fading with the rest via --tint above */
-  .preview-disc::after{
-    content:"";position:absolute;inset:9%;border-radius:50%;z-index:2;
-    background:radial-gradient(circle at 50% 36%,var(--tint) 0%,transparent 72%);
-    opacity:.34;mix-blend-mode:soft-light;pointer-events:none;
-  }
-  .preview-disc img{
-    width:76%;height:auto;position:relative;z-index:1;
-    filter:
-      drop-shadow(2.5px 0 0 var(--outline))
-      drop-shadow(-2.5px 0 0 var(--outline))
-      drop-shadow(0 2.5px 0 var(--outline))
-      drop-shadow(0 -2.5px 0 var(--outline))
-      drop-shadow(2px 2px 0 var(--outline))
-      drop-shadow(-2px 2px 0 var(--outline))
-      drop-shadow(2px -2px 0 var(--outline))
-      drop-shadow(-2px -2px 0 var(--outline));
-  }
-  .preview-name{
-    font-family:var(--display);
-    font-size:clamp(26px,4vw,38px);margin:24px 0 8px;
-  }
-  .preview-desc{font-size:16px;line-height:1.5;max-width:38ch;margin:0 auto;opacity:.88;}
-  .colour-list{display:flex;flex-direction:column;gap:16px;min-width:0;}
-  .colour{
-    display:flex;align-items:center;gap:16px;text-align:left;width:100%;
-    background:var(--paper);border:3.5px solid var(--ink);border-radius:20px;
-    padding:16px 20px;box-shadow:5px 5px 0 var(--ink);
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
-    color:var(--ink);
-  }
-  .colour:hover{box-shadow:7px 7px 0 var(--ink);}
-  .colour:active{transform:translate(2px,2px) scale(.99);box-shadow:2px 2px 0 var(--ink);}
-  /* fixed ink/cream so the selected row stays readable in dark mode too */
-  .colour[aria-pressed="true"]{background:#14100F;color:#FFFDF7;border-color:#14100F;box-shadow:5px 5px 0 var(--pink);}
-  /* two-tone swatch mirrors the preview: outer colour, inner contrast */
-  .colour .swatch{
-    flex:0 0 auto;width:52px;height:52px;border-radius:50%;
-    border:3px solid #14100F;
-  }
-  .colour[aria-pressed="true"] .swatch{border-color:#FFFDF7;}
-  .colour .ftext{min-width:0;}
-  .colour .fname-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
-  .colour .fname{font-family:var(--display);font-size:clamp(20px,3vw,26px);line-height:1.05;}
-  .colour .fnote{display:block;font-size:14.5px;opacity:.82;margin-top:4px;line-height:1.4;}
-  .colour .go{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;}
-  .colour .swatch{transition:transform .35s var(--ease-out);}
-  .colour[aria-pressed="true"] .swatch{transform:scale(1.08);}
-  .colour:active .swatch{transform:scale(.95);}
-  @media (max-width:420px){
-    .colour{gap:12px;padding:16px;}
-    .colour .swatch{width:44px;height:44px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .preview-disc,.preview-disc::before,.preview-disc::after,.preview-disc img,.colour{transition:none;}
-  }
-
-  /* why popbery / how it pops */
-  .why{background:var(--cream);position:relative;overflow:hidden;}
-    .why h2.big .hl{color:var(--pink-deep);}
-  @media (prefers-color-scheme: dark){ .why h2.big .hl{color:var(--pink-soft);} }
-  .why-grid{
-    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
-    margin-top:clamp(32px,5vw,50px);position:relative;
-  }
-  @media (max-width:820px){ .why-grid{grid-template-columns:1fr;} }
-  .why-card{
-    color:#14100F;border:3.5px solid #14100F;border-radius:24px;
-    padding:24px;box-shadow:7px 7px 0 #14100F;position:relative;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-  }
-  .why-card:hover{box-shadow:9px 9px 0 #14100F;}
-  .why-card.w-one{background:var(--yellow);}
-  .why-card.w-two{background:#FFFDF7;}
-  .why-card.w-three{background:#CDC2FF;}
-  .why-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;}
-  .why-num{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:46px;height:46px;border-radius:50%;flex:none;
-    background:var(--pink-deep);color:#fff;border:3px solid #14100F;
-    font-family:var(--display);font-size:18px;
-    box-shadow:3px 3px 0 #14100F;
-  }
-  .why-icon{display:block;flex:none;}
-  .why-card h3{
-    font-size:clamp(25px,3vw,32px);line-height:1.02;
-    letter-spacing:-.01em;margin:0 0 12px;
-  }
-  .why-card p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
-  .why-arrow{
-    position:absolute;top:50%;right:-24px;z-index:2;
-    color:#14100F;background:#FFFDF7;border:3px solid #14100F;border-radius:50%;
-    width:40px;height:40px;display:flex;align-items:center;justify-content:center;
-    box-shadow:3px 3px 0 #14100F;transform:translateY(-50%) rotate(4deg);
-  }
-  .why-arrow .ico{width:22px;height:22px;}
-  @media (max-width:820px){ .why-arrow{display:none;} }
-  @media (prefers-reduced-motion: reduce){ .why-card{transition:none;} }
-
-  /* big word scroll */
-  .bigword{
-    background:var(--ink);color:#FFFDF7;overflow:hidden;
-    padding:clamp(72px,12vw,152px) 12px;text-align:center;
-  }
-  @media (prefers-color-scheme: dark){ .bigword{background:#0B0910;} }
-  .bigword .word{
-    font-family:var(--display);margin:0;
-    font-size:clamp(52px,12.5vw,190px);line-height:.95;letter-spacing:.01em;
-    white-space:nowrap;will-change:transform;
-  }
-  .bigword .word .p{color:var(--pink);}
-  .bigword .word .y{color:var(--yellow);}
-  .bigword p{max-width:52ch;margin:24px auto 0;font-size:clamp(16px,2vw,19px);line-height:1.55;opacity:.85;}
-
-  /* mascot play — a small strip below brand-colours, not a main section.
-     Fixed ink/yellow/pink so it stays readable in dark mode too. */
-  .play-strip{
-    background:var(--yellow);color:#14100F;
-    border-block:4px solid #14100F;
-    padding:clamp(20px,3.5vw,32px) 20px;
-    position:relative;overflow:hidden;scroll-margin-top:88px;
-  }
-  .play-strip-inner{
-    display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr);
-    gap:clamp(20px,3.5vw,36px);align-items:center;
-  }
-  .play-ring-wrap{
-    position:relative;width:clamp(150px,19vw,196px);aspect-ratio:1/1;flex:none;
-    display:flex;align-items:center;justify-content:center;
-    background:#FFFDF7;border:3.5px solid #14100F;border-radius:50%;
-    box-shadow:6px 6px 0 #14100F;
-    transition:background .3s ease;
-  }
-  /* second orbit: slower dashed circle counter-rotating against the
-     12s text ring (20s/turn the other way), in the clear band between
-     the mascot (74% wide) and the inner edge of the ring letters —
-     inset 9% keeps it off the letters and off her face. The CSS
-     animations are the no-JS fallback; with JS, .js-drive hands both
-     rotations to the rAF driver below so turbo can ease the speed
-     up/down over ~0.8s with no phase jump. */
-  .play-orbit{
-    position:absolute;inset:9%;border-radius:50%;z-index:0;
-    border:3px dashed #14100F;opacity:.55;pointer-events:none;
-  }
-  .play-ring{position:absolute;inset:0;width:100%;height:100%;display:block;}
-  .play-ring text{font-family:var(--display);font-size:25px;letter-spacing:6px;fill:#14100F;transition:fill .3s ease;}
-  .play-ring .dot{fill:var(--pink);}
-  .play-mascot-btn{
-    background:none;border:none;padding:0;min-height:0;width:74%;height:74%;
-    display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
-    border-radius:50%;
-    transition:transform var(--dur-press) var(--ease-out);
-  }
-  .play-mascot-btn:active{transform:scale(.94);}
-  .play-strip .pmascot{
-    width:100%;height:auto;display:block;
-    transform-origin:50% 88%;
-    will-change:transform;
-  }
-  /* v29-unslop: the idle wave-bob is deleted (looping motion with
-     no reason). WAAPI moves (spin/bounce/burst) still run on tap;
-     JS adds .play-moving while one runs. */
-  /* v29-unslop: quiet mono text, not a pill badge — it labels a real
-     mode, so it stays, but it no longer shouts. */
-  .play-turbo-badge{
-    position:absolute;z-index:2;top:-8px;right:-8px;
-    font-family:var(--mono);font-weight:600;
-    font-size:12px;line-height:1;color:var(--pink-deep);
-    opacity:0;transition:opacity .25s ease;pointer-events:none;
-  }
-  /* turbo state: colours + badge here. (v29-unslop: the ring itself
-     no longer spins — the rotation was looping motion with no
-     reason — and the JS ring driver is deleted.) */
-  .play-strip.turbo .play-ring-wrap{background:#FFD3E6;}
-  .play-strip.turbo .play-ring text{fill:var(--pink-deep);}
-  .play-strip.turbo .play-orbit{opacity:.95;border-color:var(--pink);}
-  .play-strip.turbo .play-turbo-badge{opacity:1;}
-  .play-copy{min-width:0;}
-  .play-eyebrow{
-    display:inline-block;font-family:var(--mono);font-weight:600;
-    font-size:12px;background:#14100F;color:var(--yellow);
-    padding:8px 12px;border-radius:999px;margin:0 0 12px;
-  }
-  .play-copy h2{
-    font-size:clamp(28px,3.6vw,40px);line-height:1;
-    letter-spacing:-.02em;margin:0 0 8px;
-  }
-  .play-note{font-size:15.5px;line-height:1.45;font-weight:500;margin:0 0 16px;max-width:34ch;}
-  /* v29-unslop: quiet mono text, not a dark pill — it is a live
-     counter, so it stays visible, but it no longer shouts. */
-  .play-pop-chip{
-    font-family:var(--mono);font-weight:500;font-size:13px;color:#14100F;
-    display:inline-flex;align-items:center;gap:8px;
-  }
-  .play-pop-chip b{color:var(--pink-deep);font-size:14px;}
-  .play-controls{min-width:0;}
-  .play-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  .pbtn{
-    font-family:var(--display);font-weight:800;font-size:17px;
-    border:3.5px solid #14100F;border-radius:999px;padding:12px 16px;min-height:48px;
-    box-shadow:4px 4px 0 #14100F;color:#14100F;white-space:nowrap;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
-  }
-  .pbtn:hover{box-shadow:6px 6px 0 #14100F;}
-  .pbtn:active{transform:translate(3px,3px) scale(.97);box-shadow:1px 1px 0 #14100F;}
-  .pbtn.b1{background:#FFFDF7;}
-  .pbtn.b2{background:var(--pink-deep);color:#fff;}
-  .pbtn.b3{background:var(--mint);}
-  .pbtn.b3[aria-pressed="true"]{background:var(--pink-deep);color:#fff;}
-  .pbtn.b4{background:#CDC2FF;}
-  .play-status{font-weight:700;font-size:14.5px;margin:12px 2px 0;min-height:21px;line-height:1.4;}
-  @media (max-width:820px){
-    .play-strip-inner{grid-template-columns:auto minmax(0,1fr);}
-    .play-controls{grid-column:1 / -1;}
-  }
-  @media (max-width:520px){
-    .play-strip{padding:20px 16px 24px;}
-    .play-strip-inner{grid-template-columns:1fr;justify-items:center;text-align:center;gap:16px;}
-    .play-note{margin-inline:auto;}
-    .play-controls{width:100%;}
-    .play-status{text-align:center;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .play-orbit,.play-ring{animation:none !important;}
-    .play-ring-wrap,.play-turbo-badge,.pbtn,.play-status{transition:none;}
-  }
-
-  /* CTA / get popbery — no invented contact details;
-     no number, handle, email or website link is shown until confirmed.
-     Fixed ink/paper/yellow on the cards so they stay readable in dark mode. */
-  .get{background:var(--lav);position:relative;overflow:hidden;}
-  @media (prefers-color-scheme: dark){ .get{background:#2E2560;} }
-    .get h2.big .hl{color:var(--pink-deep);}
-  @media (prefers-color-scheme: dark){ .get h2.big .hl{color:var(--pink-soft);} }
-  .get-head{
-    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
-    gap:clamp(24px,5vw,56px);align-items:end;
-  }
-  @media (max-width:820px){ .get-head{grid-template-columns:1fr;align-items:start;} }
-  .get-action{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;}
-  .get-cta{
-    font-family:var(--display);
-    font-size:clamp(21px,3vw,27px);line-height:1;text-decoration:none;
-    color:#14100F;background:var(--yellow);
-    border:3.5px solid #14100F;border-radius:999px;
-    padding:16px 32px;min-height:60px;
-    display:inline-flex;align-items:center;gap:12px;
-    box-shadow:6px 6px 0 #14100F;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out);
-  }
-  .get-cta:hover{box-shadow:8px 8px 0 #14100F;background:var(--yellow-soft);}
-  .get-cta:active{transform:translate(3px,3px) scale(.98);box-shadow:1px 1px 0 #14100F;}
-  .get-cta .cta-arrow{
-    display:inline-flex;align-items:center;justify-content:center;flex:none;
-    width:34px;height:34px;border-radius:50%;
-    background:var(--pink-deep);color:#fff;border:3px solid #14100F;font-size:18px;
-  }
-  .get-availability{
-    display:inline-flex;align-items:center;gap:12px;max-width:100%;
-    font-weight:500;font-size:15.5px;line-height:1.35;color:#14100F;
-    background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
-    padding:12px 20px 12px 12px;box-shadow:4px 4px 0 #14100F;margin:0;
-  }
-  .get-availability svg{flex:none;display:block;}
-  .get-grid{
-    list-style:none;margin:clamp(34px,5vw,52px) 0 0;padding:0;
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;
-    scroll-margin-top:96px;
-  }
-  @media (max-width:920px){ .get-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  @media (max-width:520px){ .get-grid{grid-template-columns:1fr;} }
-  .get-card{
-    color:#14100F;background:#FFFDF7;border:3.5px solid #14100F;border-radius:24px;
-    padding:24px;box-shadow:7px 7px 0 #14100F;min-width:0;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-  }
-  .get-card:hover{box-shadow:9px 9px 0 #14100F;}
-  .get-icon{
-    display:inline-flex;align-items:center;justify-content:center;
-    width:56px;height:56px;border-radius:50%;
-    border:3.5px solid #14100F;box-shadow:3px 3px 0 #14100F;margin-bottom:16px;
-  }
-  .get-icon svg{display:block;}
-  .g-whatsapp .get-icon{background:var(--mint);}
-  .g-instagram .get-icon{background:var(--pink);}
-  .g-email .get-icon{background:var(--yellow);}
-  .g-website .get-icon{background:#CDC2FF;}
-  .get-card h3{
-    font-size:clamp(23px,2.6vw,28px);line-height:1.05;
-    letter-spacing:-.01em;margin:0 0 8px;overflow-wrap:break-word;
-  }
-  .get-card p{margin:0 0 16px;font-size:15.5px;line-height:1.5;font-weight:500;}
-  @media (max-width:520px){
-    .get-cta{width:100%;justify-content:center;padding-inline:24px;}
-    .get-availability{border-radius:20px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .get-cta,.get-card{transition:none;}
-  }
-
-  /* FAQ — short, generic answers only; nothing invented.
-     Fixed light cards with ink text so they stay readable in dark mode. */
-  .faq{background:#FFD3E6;}
-  @media (prefers-color-scheme: dark){ .faq{background:#3A1F33;} }
-    .faq h2.big .hl{color:var(--pink-deep);}
-  @media (prefers-color-scheme: dark){ .faq h2.big .hl{color:var(--pink-soft);} }
-  .faq-list{
-    max-width:880px;margin:clamp(32px,5vw,50px) auto 0;
-    display:flex;flex-direction:column;gap:16px;
-  }
-  .faq-item{
-    color:#14100F;border:3.5px solid #14100F;border-radius:24px;
-    box-shadow:7px 7px 0 #14100F;overflow:hidden;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-  }
-  .faq-item:hover{box-shadow:9px 9px 0 #14100F;}
-  .faq-item.f-one{background:var(--yellow);}
-  .faq-item.f-two{background:#FFFDF7;}
-  .faq-item.f-three{background:#CDC2FF;}
-  .faq-item.f-four{background:#FFFDF7;}
-  .faq-item summary{
-    display:flex;align-items:center;gap:16px;cursor:pointer;
-    min-height:64px;padding:16px 24px;list-style:none;
-    font-family:"Archivo",system-ui,sans-serif;font-weight:600;
-    font-size:clamp(20px,2.8vw,26px);line-height:1.15;letter-spacing:-.01em;
-  }
-  .faq-item summary::-webkit-details-marker{display:none;}
-  .faq-num{
-    display:inline-flex;align-items:center;justify-content:center;flex:none;
-    width:42px;height:42px;border-radius:50%;
-    background:var(--pink-deep);color:#fff;border:3px solid #14100F;
-    font-size:16px;box-shadow:3px 3px 0 #14100F;
-  }
-  .faq-q{flex:1;min-width:0;}
-  .faq-plus{
-    display:inline-flex;align-items:center;justify-content:center;flex:none;
-    width:38px;height:38px;border-radius:50%;
-    background:#14100F;color:var(--yellow);border:3px solid #14100F;
-    font-size:22px;line-height:1;
-    transition:transform var(--dur-state) var(--ease-out);
-  }
-  .faq-item[open] .faq-plus{transform:rotate(45deg);}
-  .faq-item summary:active .faq-plus{transform:scale(.9);}
-  .faq-item[open] summary:active .faq-plus{transform:rotate(45deg) scale(.9);}
-  .faq-a{
-    margin:0;padding:0 24px 24px 80px;
-    font-size:16px;line-height:1.55;font-weight:500;max-width:62ch;
-  }
-  .faq-item[open] .faq-a{animation:faqIn .38s var(--ease-out);}
-  @keyframes faqIn{
-    from{opacity:0;transform:translateY(-9px);}
-    to{opacity:1;transform:none;}
-  }
-  .faq-item summary:focus-visible{outline:3px solid var(--grape);outline-offset:-3px;}
-  @media (max-width:520px){
-    .faq-item summary{gap:12px;padding:16px;}
-    .faq-num{width:36px;height:36px;font-size:14px;}
-    .faq-plus{width:34px;height:34px;}
-    .faq-a{padding:0 16px 16px 64px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .faq-item,.faq-plus{transition:none;}
-  }
-
-  /* footer — fixed ink on lemon-yellow so it stays readable in dark mode;
-     no invented links: the Say-hello card points to the working form */
-  footer{
-    background:var(--yellow);border-top:4px solid #14100F;color:#14100F;
-    padding:clamp(52px,8vw,84px) 20px max(34px,calc(env(safe-area-inset-bottom,0px) + 24px));
-  }
-  .foot-brand{
-    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
-    gap:clamp(20px,4vw,40px);text-align:left;
-  }
-  .foot-mascot{
-    flex:none;width:clamp(104px,16vw,158px);aspect-ratio:1/1;border-radius:50%;
-    background:#CDC2FF;border:4px solid #14100F;box-shadow:7px 7px 0 #14100F;
-    display:flex;align-items:center;justify-content:center;overflow:hidden;
-  }
-  .foot-mascot img{width:88%;height:auto;display:block;}
-  .foot-wordmark{min-width:0;text-align:center;}
-  footer .foot-mega{
-    font-family:var(--display);
-    font-size:clamp(52px,11.5vw,150px);line-height:.92;letter-spacing:.015em;
-    color:var(--pink);-webkit-text-stroke:3px #14100F;text-shadow:7px 7px 0 #14100F;
-    margin:0;
-  }
-  .foot-tagline{
-    display:inline-block;margin:20px 0 0;font-weight:700;
-    font-size:clamp(15.5px,2.2vw,18px);line-height:1.4;color:#14100F;
-    background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
-    padding:9px 20px;box-shadow:4px 4px 0 #14100F;
-  }
-  .foot-grid{
-    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);
-    gap:clamp(24px,4vw,44px);align-items:start;
-    margin-top:clamp(40px,6vw,60px);
-  }
-  @media (max-width:820px){ .foot-grid{grid-template-columns:1fr;} }
-  .foot-heading{
-    font-family:var(--display);
-    font-size:clamp(21px,2.6vw,26px);line-height:1.1;letter-spacing:-.01em;margin:0 0 16px;
-  }
-  .foot-nav ul{
-    list-style:none;margin:0;padding:0;
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
-  }
-  .foot-nav a{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    min-height:48px;padding:12px 16px;text-decoration:none;
-    font-weight:500;font-size:15.5px;color:#14100F;background:#FFFDF7;
-    border:3px solid #14100F;border-radius:999px;box-shadow:3px 3px 0 #14100F;
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out),color var(--dur-state) var(--ease-out);
-  }
-  .foot-nav a:hover{box-shadow:4px 4px 0 #14100F;background:#CDC2FF;}
-  .foot-nav a:active{transform:translate(2px,2px) scale(.98);box-shadow:1px 1px 0 #14100F;}
-  .foot-nav .arrow{font-weight:800;color:var(--pink-deep);flex:none;}
-  .foot-links-card{
-    background:#FFFDF7;border:3.5px solid #14100F;border-radius:24px;
-    box-shadow:7px 7px 0 #14100F;padding:24px;
-  }
-  .foot-links-card p{margin:0 0 16px;font-size:15.5px;line-height:1.55;font-weight:500;}
-  .foot-bottom{
-    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-    gap:16px 24px;margin-top:clamp(38px,5vw,54px);
-    border-top:3px dashed rgba(20,16,15,.45);padding-top:24px;
-  }
-  .foot-small{font-size:14.5px;font-weight:500;line-height:1.5;margin:0;}
-  .foot-small .foot-art{display:block;font-weight:600;opacity:.75;font-size:13.5px;margin-top:2px;}
-  .foot-btn{
-    display:inline-flex;align-items:center;gap:12px;flex:none;
-    font-family:var(--display);font-size:17px;
-    background:#14100F;color:var(--yellow);border:3.5px solid #14100F;
-    border-radius:999px;padding:12px 24px;min-height:52px;cursor:pointer;
-    box-shadow:5px 5px 0 rgba(20,16,15,.35);
-    transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-  }
-  .foot-btn:hover{box-shadow:6px 6px 0 rgba(20,16,15,.35);}
-  .foot-btn:active{transform:translate(3px,3px) scale(.98);box-shadow:1px 1px 0 rgba(20,16,15,.35);}
-  @media (max-width:520px){
-    .foot-brand{flex-direction:column;gap:16px;}
-    .foot-mascot{width:104px;}
-    footer .foot-mega{font-size:clamp(46px,13vw,56px);text-shadow:5px 5px 0 #14100F;}
-    .foot-nav ul{grid-template-columns:1fr;}
-    .foot-bottom{flex-direction:column;align-items:flex-start;}
-    .foot-btn{width:100%;justify-content:center;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    .foot-mascot img{animation:none !important;}
-    .foot-nav a,.foot-btn{transition:none;}
-  }
-
-  /* ---------- mobile hero: stack headline above mascot ---------- */
-  @media (max-width:640px){
-    .hero{padding-top:80px;padding-bottom:104px;}
-    /* v29: 72px mobile headline (Kirti: the 92px headline took the
-       full width edge-to-edge — "I'm Poppy!" measured 363px, 93% of
-       a 390px viewport). At 72px it measures ~284px (73%) with clear
-       margins both sides — the same proportion FP's "I'm fly!" had at
-       108px (285px), and the FP principle "one bold poster, generous
-       breathing room". Re-measured in v29, see BUILD-NOTES.md §2.
-       The offset shadow is trimmed to 5px and the stroke to 2.5px on
-       phones so the shadow never clips at the edge. At 360px it steps
-       down to 68px (see the max-width:380px rule below). */
-    .hero-headline{padding:0;}
-    .hero-headline .mega{font-size:72px;letter-spacing:0;-webkit-text-stroke:2.5px var(--ink);text-shadow:5px 5px 0 var(--ink);}
-    /* NOTE: with the 72px base, the 2.6x mobile scroll-zoom takes
-       the headline far past the 390px viewport, so it CROPS at the
-       edges while scrolling (the FP behaviour). The zoom lives in
-       js/main.js, not here. */
-    .mega2{font-size:7vw;margin-top:8px;text-shadow:2.5px 2.5px 0 var(--ink);-webkit-text-stroke:1.5px var(--ink);}
-    /* v29: the stage shrinks with the headline so the peek keeps its
-       proportion — 50vw is 195px at 390px (69% of the 284px headline,
-       as 250px was of the 363px headline). The disc is inset 12.5%,
-       so disc overlap = pull-up − 12.5% of stage: with pull-up −56px
-       it is ~32px at 390px (54% of the 59px headline — the same
-       proportion as the old 39px on the 75px headline), and the face
-       (~31% into the stage) still starts just below the letters. */
-    .stage{width:min(50vw,33vh,280px);margin-top:-56px;}
-    .deco svg{width:44px;height:auto;}
-    .deco.d3 svg,.deco.d7 svg{width:58px;}
-    .deco.d6,.deco.d9{display:none;}
-    /* options stack 2x2 on phones; chips stay tappable at 48px */
-    .hero-options{margin-top:12px;gap:8px;}
-    .hero-options-title{font-size:26px;}
-    .hero-options-list{gap:8px;}
-    .hero-option-chip{min-height:48px;padding:12px 16px;font-size:16px;}
-    /* v29: the CSS bob, mobile amplitude — full step −8px, half
-       step −4px (desktop is −12px/−6px). Keyframes redefined
-       inside the media query override the desktop ones. */
-    @keyframes mascotFloat{
-      0%,100%{transform:translate(0,0) rotate(0deg);}
-      25%{transform:translate(-6px,-8px) rotate(2deg);}
-      50%{transform:translate(0,0) rotate(0deg);}
-      75%{transform:translate(6px,-4px) rotate(-2deg);}
-    }
-    /* v28 polish: hero walk, mobile amplitude — ±15px (desktop
-       ±22px): the phone stage is ~219px wide, so the wider travel
-       would push the mascot out of its ring. Same 4s / 8-leg clock. */
-    @keyframes mascotBreath{
-      0%{transform:translateX(-15px) scale(1);}
-      12.5%{transform:translateX(-7.5px) scale(1.01);}
-      25%{transform:translateX(0) scale(1.02);}
-      37.5%{transform:translateX(7.5px) scale(1.01);}
-      50%{transform:translateX(15px) scale(1);}
-      62.5%{transform:translateX(7.5px) scale(1.01);}
-      75%{transform:translateX(0) scale(1.02);}
-      87.5%{transform:translateX(-7.5px) scale(1.01);}
-      100%{transform:translateX(-15px) scale(1);}
-    }
-  }
-  /* 360px phones: the headline steps down to 68px (v29 widths
-     re-measured — ~269px, 75% of the viewport — see BUILD-NOTES.md
-     §3). The stage pull-up steps down with it so the disc overlap
-     stays ~30px (53% of the 56px headline). The subline steps down
-     to 20px: at 23px it measured 382px wide and clipped 11px past
-     each edge of a 360px viewport (390px fits at 23px, left 4 /
-     right 386 — untouched). */
-  @media (max-width:380px){
-    .hero-headline .mega{font-size:68px;}
-    .stage{margin-top:-52px;}
-    .hero-subline{font-size:20px;}
-  }
-  /* Short desktop/laptop viewports (e.g. 1366x768): the full rest
-     stack would overflow 100svh, so the hero compacts — headline
-     20vh, stage 24vh, subline 56px — instead of clipping mega2. */
-  @media (min-width:641px) and (max-height:820px){
-    .hero-headline .mega{font-size:min(18.5vw,20vh,320px);}
-    .hero-subline{font-size:clamp(20px,5vw,56px);}
-    .stage{width:min(24vh,260px,62vw);}
-    .hero-options-title{font-size:26px;}
-    .hero-option-chip{min-height:44px;padding:12px 20px;font-size:16px;}
-    .mega2{font-size:min(4.6vw,4.5vh,44px);}
-  }
-
-  /* Staggered section reveals. JS arms .reveal only while an element is
-     still below the fold (see the reveal script), so no-JS, anchor jumps
-     and far-below-fold content are never blank; --d is the stagger delay
-     for the batch entering together. Transform/opacity only — arming,
-     revealing and the JS cleanup after the transition shift no layout,
-     and card hovers are clean again once the classes come off. */
-  .reveal{
-    opacity:0;transform:translate3d(0,26px,0) scale(.99);
-    transition:opacity .65s var(--ease-out) var(--d,0ms),transform .65s var(--ease-out) var(--d,0ms);
-    will-change:opacity,transform;
-  }
-  .reveal.in{opacity:1;transform:none;}
-  @media print{ .reveal{opacity:1 !important;transform:none !important;} }
-  /* Performance: infinite animations in a scope the IntersectionObserver
-     below marks off-screen are paused, not left compositing unseen.
-     They resume (rootMargin pre-warms them) before the scope re-enters. */
-  .anim-off,.anim-off *,.anim-off::before,.anim-off::after,
-  .anim-off *::before,.anim-off *::after{animation-play-state:paused !important;}
-  /* Press is near-instant (--dur-press); releasing eases back out at
-     the control's normal hover/state duration, so every control feels
-     responsive on touch and click without snapping on release. */
-  .wordmark:active,.topnav a:active,.sound-btn:active,.menu-btn:active,
-  .mobile-menu a:active,.mascot-btn:active,.play-mascot-btn:active,
-  .colour:active,.colour:active .swatch,.colour:active .go,.pbtn:active,
-  .get-cta:active,.foot-nav a:active,.foot-btn:active,
-  .faq-item summary:active .faq-plus{transition-duration:var(--dur-press);}
-  /* Touch has no hover: a tap must not leave a control stuck in its
-     hover lift/colour. :not(:active) keeps the press feedback itself,
-     and the selected/active/CTA states are restored explicitly. */
-  @media (hover:none){
-    .wordmark:hover:not(:active){transform:none;}
-    .topnav a:hover:not(:active){background:transparent;color:#14100F;transform:none;box-shadow:none;}
-    .topnav a.cta:hover:not(:active){background:var(--pink-deep);color:#fff;box-shadow:3px 3px 0 #14100F;}
-    .topnav a.active:hover:not(:active),.topnav a.cta.active:hover:not(:active){background:var(--yellow);color:#14100F;}
-    .sound-btn:hover:not(:active){transform:none;box-shadow:4px 4px 0 rgba(20,16,15,.35);}
-    .mobile-menu a:hover:not(:active){background:transparent;color:var(--ink);}
-    .mobile-menu a.active:hover:not(:active){background:var(--pink-deep);color:#fff;}
-    .colour:hover:not(:active){transform:none;box-shadow:5px 5px 0 var(--ink);}
-    .colour[aria-pressed="true"]:hover:not(:active){box-shadow:5px 5px 0 var(--pink);}
-    .colour:hover:not(:active) .swatch{transform:none;}
-    .colour[aria-pressed="true"]:hover:not(:active) .swatch{transform:scale(1.08);}
-    .colour:hover:not(:active) .go{transform:none;}
-    .hero-option-chip:hover:not(:active){transform:none;box-shadow:3px 3px 0 #14100F;background:#fff;}
-    .pbtn:hover:not(:active){transform:none;box-shadow:4px 4px 0 #14100F;}
-    .get-cta:hover:not(:active){transform:none;box-shadow:6px 6px 0 #14100F;background:var(--yellow);}
-    .foot-nav a:hover:not(:active){transform:none;box-shadow:3px 3px 0 #14100F;background:#FFFDF7;}
-    .foot-btn:hover:not(:active){transform:none;box-shadow:5px 5px 0 rgba(20,16,15,.35);}
-    .trait:hover:not(:active),.why-card:hover:not(:active),
-    .get-card:hover:not(:active),.faq-item:hover:not(:active){transform:none;box-shadow:7px 7px 0 #14100F;}
-  }
-  /* Visible keyboard focus on every control, hero mascot included;
-     nav links also take their hover colour so focus reads at a glance. */
-  .colour:focus-visible,.pbtn:focus-visible,.mascot-btn:focus-visible,.play-mascot-btn:focus-visible,.sound-btn:focus-visible,.topnav a:focus-visible,.wordmark:focus-visible,.menu-btn:focus-visible,.mobile-menu a:focus-visible,.get-cta:focus-visible,.foot-nav a:focus-visible,.foot-btn:focus-visible{outline:3px solid var(--grape);outline-offset:3px;}
-  .topnav a:focus-visible{background:var(--yellow);color:#14100F;}
-  .topnav a.cta:focus-visible{background:var(--pink-deep);color:#fff;}
-  .mobile-menu a:focus-visible{background:var(--yellow);color:#14100F;}
-  .mobile-menu a.active:focus-visible{background:var(--pink-deep);color:#fff;}
-
-  @media (prefers-reduced-motion: reduce){
-    .ring,.play-ring,.mascot-img,.marquee-track,.float-a,.float-b,.float-c,
-    .meet-blob,.meet-blob img,.scroll-hint,.hero-headline,
-    .hero-eyebrow,.mega2,.hero-foot,.stage,.stage::before,.stage::after,
-    .mascot-wrap,.deco,.deco svg,.meet-sticker,.preview-stage,
-    .play-strip .pmascot,.foot-mascot img,.sound-btn .note,.faq-item[open] .faq-a,
-    .mascot-shadow,.mascot-breath,.mascot-wave,.mascot-blink,
-    .mega-rise,.hero-subline,.hero-options{
-      animation:none !important;
-    }
-    /* shadow stays as a still, softened ground shadow; blink, breathing,
-       wave and bob all stop with the rule above */
-    .mascot-shadow{transform:translateX(-50%);opacity:.65;}
-    /* v29: there is no intro to skip — the entrance animations are
-       stopped by the rule above, so the hero rests at its final
-       state: headline, subline + options all visible, particle
-       canvas visible */
-    /* flyers park as still deco instead of sitting off-screen */
-    .deco{margin:0;filter:none;}
-    .deco.d1{left:4%;} .deco.d2{left:84%;} .deco.d3{left:6%;}
-    .deco.d4{left:82%;} .deco.d5{left:12%;} .deco.d6{left:74%;}
-    .deco.d7{left:78%;} .deco.d8{left:3%;} .deco.d9{left:88%;}
-    .reveal{opacity:1;transform:none;transition:none;}
-    .mobile-menu.open{animation:none;}
-    .menu-btn .bar,.topnav a,.colour .go,.colour .swatch,.wordmark,.sound-btn,
-    .menu-btn,.mobile-menu a,.mobile-menu a .arrow,.mascot-btn,
-    .play-mascot-btn,.trait,.get-card,.hero-option-chip{transition:none;}
-    .wordmark:hover,.wordmark:active,.topnav a:hover,.topnav a:active,
-    .sound-btn:hover,.sound-btn:active,.menu-btn:hover,.menu-btn:active,
-    .mobile-menu a:active,.mascot-btn:hover,.mascot-btn:active,
-    .play-mascot-btn:hover,.play-mascot-btn:active,.colour:hover,.colour:active,
-    .pbtn:hover,.pbtn:active,.get-cta:hover,.get-cta:active,
-    .foot-nav a:hover,.foot-nav a:active,.foot-btn:hover,.foot-btn:active,
-    .trait:hover,.why-card:hover,.get-card:hover,.faq-item:hover,
-    .hero-option-chip:hover,.hero-option-chip:active{transform:none;}
-    .colour:hover .swatch,.colour:active .swatch,.colour:hover .go,.colour:active .go,
-    .mobile-menu a:hover .arrow{transform:none;}
-    .colour[aria-pressed="true"] .swatch{transform:scale(1.08);}
-    .faq-item summary:hover .faq-plus,.faq-item summary:active .faq-plus{transform:none;}
-    .faq-item[open] summary:hover .faq-plus,
-    .faq-item[open] summary:active .faq-plus{transform:rotate(45deg);}
-    html{scroll-behavior:auto;}
-  }
-
-/* Nav wordmark is now the logo image (v24 default, see BUILD-NOTES.md). */
-.wordmark img{display:block;height:34px;width:auto;}
-
-/* ================================================================
-   v27 — AGENCY SECTIONS (Services / Work / Process / About legacy
-   mascot / Contact "Start a project" / footer note)
-   ----------------------------------------------------------------
-   CONTRACT — matches the landed index.html (Structure Agent,
-   10 Dec 14:53 IST). Section markup in index.html:
-     #services > .wrap > .services-grid > article.service-card
-       > h3 + p + "What you get" list (4 cards, one generic line each)
-     #work > .wrap > .work-grid > article.work-card
-       > .work-visual + h3 + .concept-tag + p (4 concept cards)
-     #process > .wrap > ol.process-steps > li.process-step
-       > span.process-num + h3 + p (4 steps)
-     About: figure.legacy-mascot > img
-       (src assets/mascots/mascot-v1-legacy.png) + figcaption
-     brand-colours: reframed in copy only — .brand-colours / .colour /
-       .preview / .preview-disc untouched; .brand-colours-note below
-       is an OPTIONAL caption if a note line is added later.
-     #why / #contact / #faq / footer: reframed in copy only,
-       existing v26 styles apply; .section-note, .contact-form,
-       .form-submit, .foot-agency below are OPTIONAL styles for
-       use only if that markup is added later.
-   Card colours come from :nth-child (the cards carry no variant
-   classes); .s-one…s-four / .service-grid / .process-grid /
-   .step-num / .step-arrow / .work-thumb / .legacy-frame are kept
-   as fallbacks so either markup variant is styled.
-   NOTHING above this block was changed: no hero, intro, mascot bob,
-   ring, deco, marquee, topbar, particle, .brand-colours, .colour, .preview,
-   .why, .get, .faq or footer rule was edited, and no @font-face,
-   token or font weight was added or changed. New cards reuse the
-   existing tokens (--yellow, --pink-deep, --lav, --ink, --paper,
-   --ease-out, --dur-hover, --dur-press) and the existing card
-   language (3.5px ink border, 24px radius, 7px hard shadow, lift
-   on hover). All new cards use FIXED ink text on fixed light
-   colours (same pattern as .trait / .why-card), so they stay
-   readable in dark mode too. Contrast: ink #14100F on yellow
-   #FFD91A ≈ 12.5:1, on paper #FFFDF7 ≈ 15.9:1, on lavender #CDC2FF
-   ≈ 10.6:1, on pink-soft #FFD3E6 ≈ 10.1:1; white #fff on
-   pink-deep #D9005B ≈ 5.5:1. White text is never put on #FF0A6B
-   (≈ 3.9:1). Tap targets are ≥48px. Grids use minmax(0,1fr), so
-   nothing can force horizontal overflow.
-   ================================================================ */
-
-/* ---------- services ---------- */
-.services{background:var(--paper);}
-.services-grid,.service-grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;
-  margin-top:clamp(32px,5vw,50px);
-}
-.service-card{
-  color:#14100F;border:3.5px solid #14100F;border-radius:24px;
-  padding:24px;box-shadow:7px 7px 0 #14100F;min-width:0;
-  display:flex;flex-direction:column;align-items:flex-start;
-  transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-}
-.service-card:hover{box-shadow:9px 9px 0 #14100F;}
-/* colours by position — the cards carry no variant classes */
-.service-card:nth-child(1),.service-card.s-one{background:var(--yellow);}
-.service-card:nth-child(2),.service-card.s-two{background:#FFFDF7;}
-.service-card:nth-child(3),.service-card.s-three{background:#CDC2FF;}
-.service-card:nth-child(4),.service-card.s-four{background:#FFD3E6;}
-.service-num{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:46px;height:46px;border-radius:50%;flex:none;
-  background:var(--pink-deep);color:#fff;border:3px solid #14100F;
-  font-family:var(--display);font-weight:800;font-size:18px;
-  box-shadow:3px 3px 0 #14100F;margin-bottom:16px;
-}
-.service-card h3{
-  font-size:clamp(25px,3vw,32px);line-height:1.02;
-  letter-spacing:-.01em;margin:0 0 12px;
-}
-.service-card p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
-
-/* ---------- work: concept cards with real Popbery visuals ---------- */
-.work{background:var(--cream);}
-.work-grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;
-  margin-top:clamp(32px,5vw,50px);
-}
-/* v28 polish: finished solid cards (same language as Services),
-   each with a REAL Popbery visual — lips mascot, original cartoon
-   mascot, wordmark, lips mark — and a small "Concept" tag. No fake
-   client names, no fake results; the tag is the honest label. */
-.work-card{
-  color:#14100F;border:3.5px solid #14100F;border-radius:24px;
-  padding:24px;min-width:0;box-shadow:7px 7px 0 #14100F;
-  display:flex;flex-direction:column;align-items:flex-start;gap:16px;
-  transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-}
-.work-card:hover{box-shadow:9px 9px 0 #14100F;}
-.work-card:nth-child(1){background:var(--yellow);}
-.work-card:nth-child(2){background:#FFFDF7;}
-.work-card:nth-child(3){background:#CDC2FF;}
-.work-card:nth-child(4){background:#FFD3E6;}
-.work-visual{
-  width:100%;aspect-ratio:16/10;margin:0;
-  border:3px solid #14100F;border-radius:16px;
-  background:#FFFDF7;
-  display:flex;align-items:center;justify-content:center;
-  padding:16px;overflow:hidden;
-}
-.work-visual img{
-  display:block;max-width:100%;max-height:100%;width:auto;height:auto;
-  object-fit:contain;
-  transition:transform var(--dur-hover) var(--ease-out);
-}
-.concept-tag{
-  display:inline-block;font-family:var(--mono);font-size:12px;font-weight:600;
-  line-height:1;color:#fff;background:var(--pink-deep);
-  border:2.5px solid #14100F;border-radius:999px;padding:8px 12px;
-}
-.work-card h3,.work-card h3.work-title{
-  font-size:clamp(23px,2.6vw,28px);line-height:1.05;
-  letter-spacing:-.01em;margin:0;
-}
-.work-card p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
-.work-card p.work-meta{margin:0;font-size:15.5px;line-height:1.5;font-weight:500;opacity:.82;}
-.work-note{
-  margin:clamp(24px,4vw,34px) 0 0;font-size:15.5px;line-height:1.55;
-  font-weight:600;max-width:62ch;
-}
-
-/* ---------- process ---------- */
-.process{background:var(--lav);}
-@media (prefers-color-scheme: dark){ .process{background:#2E2560;} }
-/* .process-steps is an <ol>: the list reset below removes the
-   browser's default numbering/margins so the step cards lay out
-   like the other grids. */
-.process-steps,.process-grid{
-  list-style:none;margin:clamp(32px,5vw,50px) 0 0;padding:0;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;
-}
-.process-step{
-  color:#14100F;border:3.5px solid #14100F;border-radius:24px;
-  padding:24px;box-shadow:7px 7px 0 #14100F;position:relative;min-width:0;
-  transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-}
-.process-step:hover{box-shadow:9px 9px 0 #14100F;}
-.process-step:nth-child(1),.process-step.p-one{background:var(--yellow);}
-.process-step:nth-child(2),.process-step.p-two{background:#FFFDF7;}
-.process-step:nth-child(3),.process-step.p-three{background:#CDC2FF;}
-.process-step:nth-child(4),.process-step.p-four{background:#FFD3E6;}
-.step-num,.process-num{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:46px;height:46px;border-radius:50%;flex:none;
-  background:var(--pink-deep);color:#fff;border:3px solid #14100F;
-  font-family:var(--display);font-weight:800;font-size:18px;
-  box-shadow:3px 3px 0 #14100F;margin-bottom:16px;
-}
-.process-step h3{
-  font-size:clamp(25px,3vw,32px);line-height:1.02;
-  letter-spacing:-.01em;margin:0 0 12px;
-}
-.process-step p{margin:0;font-size:16px;line-height:1.55;font-weight:500;}
-/* step connector arrow — same language as .why-arrow, desktop only */
-.step-arrow{
-  position:absolute;top:50%;right:-24px;z-index:2;
-  font-family:var(--display);font-weight:800;font-size:26px;
-  color:#14100F;background:#FFFDF7;border:3px solid #14100F;border-radius:50%;
-  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
-  box-shadow:3px 3px 0 #14100F;transform:translateY(-50%) rotate(4deg);
-}
-
-/* ---------- brand-colours reframe + generic section note ---------- */
-/* .brand-colours / .colour / .preview / .preview-disc are UNTOUCHED above.
-   This caption only reframes the strip as a brand demo: it sits
-   under the brand-colours heading/lede and labels the strip honestly. */
-.brand-colours-note{
-  display:inline-block;margin:20px 0 0;max-width:100%;
-  font-weight:500;font-size:15.5px;line-height:1.45;color:#14100F;
-  background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
-  padding:12px 20px;box-shadow:4px 4px 0 #14100F;
-}
-.brand-colours-note b{color:var(--pink-deep);}
-/* generic TBC caption pill, usable in #why / #contact / #faq too */
-.section-note{
-  display:inline-block;margin:20px 0 0;max-width:100%;
-  font-weight:500;font-size:15.5px;line-height:1.45;color:#14100F;
-  background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
-  padding:12px 20px;box-shadow:4px 4px 0 #14100F;
-}
-.section-note b{color:var(--pink-deep);}
-
-/* ---------- about: original cartoon mascot, framed ---------- */
-/* figure.legacy-mascot lives in #about (.meet, pink-deep bg): the
-   figure itself IS the paper frame (the landed markup has no inner
-   .legacy-frame wrapper — that selector is kept as a fallback), and
-   the caption sits on the pink and reads white. */
-.legacy-mascot,.legacy-frame{
-  margin:clamp(32px,5vw,48px) 0 0;max-width:420px;
-  background:#FFFDF7;border:4px solid #14100F;border-radius:24px;
-  box-shadow:8px 8px 0 #14100F;padding:16px;
-}
-.legacy-mascot img,.legacy-frame img{
-  width:100%;height:auto;display:block;
-  border:3px solid #14100F;border-radius:16px;background:#FFD3E6;
-}
-.legacy-mascot figcaption{
-  padding:16px 8px 0;font-weight:500;font-size:15px;line-height:1.5;
-  color:#14100F;
-}
-.legacy-mascot figcaption b{color:var(--pink-deep);}
-
-/* ---------- contact: "Start a project" ---------- */
-/* #contact keeps its v26 .get styles (.get-cta is the "Start a
-   project" button, .get-availability the TBC note, .get-card the
-   contact channels). Only a form, if the Structure Agent adds one,
-   needs these rules. */
-.contact-form{
-  display:grid;gap:16px;max-width:640px;
-  margin:clamp(30px,5vw,44px) 0 0;
-}
-.contact-form label{
-  display:block;font-weight:600;font-size:14px;
-  margin-bottom:8px;
-}
-.contact-form input,.contact-form textarea,.contact-form select{
-  width:100%;min-height:52px;border:3.5px solid #14100F;border-radius:16px;
-  padding:16px;font:inherit;font-size:16px;line-height:1.4;
-  background:#FFFDF7;color:#14100F;box-shadow:4px 4px 0 #14100F;
-}
-.contact-form textarea{min-height:140px;resize:vertical;}
-.contact-form input:focus-visible,.contact-form textarea:focus-visible,
-.contact-form select:focus-visible{outline:3px solid var(--grape);outline-offset:3px;}
-.form-submit{
-  font-family:var(--display);font-weight:800;
-  font-size:clamp(21px,3vw,27px);line-height:1;text-decoration:none;
-  color:#14100F;background:var(--yellow);
-  border:3.5px solid #14100F;border-radius:999px;
-  padding:16px 32px;min-height:60px;justify-self:start;
-  display:inline-flex;align-items:center;gap:12px;
-  box-shadow:6px 6px 0 #14100F;
-  transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out),background var(--dur-state) var(--ease-out);
-}
-.form-submit:hover{box-shadow:8px 8px 0 #14100F;background:var(--yellow-soft);}
-.form-submit:active{transform:translate(3px,3px) scale(.98);box-shadow:1px 1px 0 #14100F;transition-duration:var(--dur-press);}
-.contact-note{
-  margin:16px 0 0;font-size:15.5px;line-height:1.55;font-weight:600;
-  max-width:62ch;
-}
-
-/* ---------- footer: agency tagline line ---------- */
-.foot-agency{
-  display:block;margin:24px auto 0;text-align:center;
-  font-weight:700;font-size:clamp(15.5px,2.2vw,18px);line-height:1.4;color:#14100F;
-  background:#FFFDF7;border:3px solid #14100F;border-radius:999px;
-  padding:9px 20px;box-shadow:4px 4px 0 #14100F;max-width:max-content;
-}
-.foot-agency b{color:var(--pink-deep);}
-
-/* ---------- v27 responsive ---------- */
-@media (max-width:1020px){
-  .services-grid,.service-grid,.process-steps,.process-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .step-arrow{display:none;}
-}
-@media (max-width:920px){
-  .work-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
-}
-@media (max-width:560px){
-  .services-grid,.service-grid,.work-grid,.process-steps,.process-grid{grid-template-columns:1fr;}
-  .service-card,.work-card,.process-step{padding:24px 20px;}
-  .brand-colours-note,.section-note{border-radius:20px;}
-  .form-submit{width:100%;justify-content:center;padding-inline:24px;}
-}
-@media (max-width:380px){
-  .service-card h3,.process-step h3{font-size:24px;}
-  .work-card h3{font-size:22px;}
-}
-/* touch: no stuck hover lift on the new cards */
-@media (hover:none){
-  .service-card:hover:not(:active),.process-step:hover:not(:active){transform:none;box-shadow:7px 7px 0 #14100F;}
-  .work-card:hover:not(:active){transform:none;border-color:rgba(20,16,15,.55);}
-  .form-submit:hover:not(:active){transform:none;box-shadow:6px 6px 0 #14100F;background:var(--yellow);}
-}
-/* keyboard focus on the new cards if the Structure Agent makes them links */
-.service-card:focus-visible,.work-card:focus-visible,.process-step:focus-visible,
-.legacy-frame:focus-visible{outline:3px solid var(--grape);outline-offset:3px;}
-/* reduced motion: new cards settle instantly, like the rest of the site */
-@media (prefers-reduced-motion: reduce){
-  .service-card,.work-card,.process-step,.form-submit{transition:none;}
-  .service-card:hover,.work-card:hover,.process-step:hover,.form-submit:hover{transform:none;}
-}
-
-/* ================================================================
-   v28 — Motion / Flying Papers agent (Part B)
-   - FP-style red section (#red) + characters moment (flat cutouts
-     on a ground line, BOB only — flat images, no walk/stride claim)
-   - Contact form finish (.contact-form / .contact-confirm) and
-     Services "What you get" lists (.service-gets / .service-note)
-   - Nothing above this block was changed except the v28 comment
-     cleanups (deco "roundel" wording, one dead equation rule, "Hot
-     Pink" disc comment, "website link" wording). No hero, intro,
-     mascot bob, ring, deco, marquee, topbar, particle, .brand-colours,
-     .colour, .preview, .why, .get, .faq or footer rule was edited,
-     and no @font-face, token or font weight was added or changed.
-   - New styles reuse the existing tokens (--yellow, --pink-deep,
-     --pink-soft, --lav, --ink, --paper, --mint, --ease-out,
-     --dur-hover, --dur-press) and the existing card language
-     (3.5px ink border, 24px radius, 7px hard shadow).
-   - Red section: bright flat red #E5232E (FP-style red moment).
-     Huge type is light pink #FFD3E6 (≈3.5:1 on the red, large
-     display type) with a 3px ink stroke + 8px hard ink shadow;
-     the POP accent is yellow #FFD91A (≈3.4:1 + same stroke).
-     Subline and note are ink text on fixed light pills, so they
-     stay readable in dark mode too. Tap targets are ≥48px.
-   ================================================================ */
-
 /* ---------- red section ---------- */
 .red{
   background:#E5232E;color:#FFFDF7;text-align:center;
@@ -1951,8 +360,9 @@
   font-family:var(--display);font-weight:900;
   font-size:clamp(64px,13vw,200px);line-height:.95;letter-spacing:.01em;
   margin:0;color:#FFD3E6;
-  -webkit-text-stroke:3px #14100F;
-  text-shadow:8px 8px 0 #14100F;
+  /* v30 gap fix: FLAT pink #FFD3E6, no stroke, no shadow — FP's
+     red-section type is flat. (Was 3px ink stroke + 8px offset
+     shadow.) The .pop span stays yellow. */
 }
 .red-word .pop{color:var(--yellow);}
 /* subline as an ink-on-paper pill — white text on this red would
@@ -1964,19 +374,46 @@
   padding:12px 24px;box-shadow:5px 5px 0 #14100F;
 }
 
+/* ---------- service pills (v30 scroll story) ----------
+   The four services as plain white pills — FP's ROLLS / CONES /
+   TIPS / PAPERS language: white, black border, black text.
+   Gap fix (11 Dec): each pill now DOES something honest — it
+   scrolls to the walking lane and highlights its matching
+   character (pill order = walker order in lane 1: Branding →
+   Poppy, Social Media → The Original, Campaigns → The Mark,
+   Content → The Lips Mark; see js/main.js). No invented copy, no
+   links, no navigation to deleted anchors. Hover is colour only
+   (unslop); press is the small translate + shadow step. */
+.red-pills{
+  list-style:none;margin:clamp(28px,5vw,44px) auto 0;padding:0;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:16px;
+}
+.red-pill{
+  background:#FFFDF7;color:#14100F;
+  border:3px solid #14100F;border-radius:999px;
+  box-shadow:4px 4px 0 #14100F;
+  font-family:var(--display);font-weight:800;font-size:24px;
+  letter-spacing:.01em;line-height:1;
+  padding:14px 28px;min-height:56px;
+}
+.red-pill:hover{background:var(--yellow);}
+.red-pill:active{transform:translateY(2px) scale(.98);box-shadow:2px 2px 0 #14100F;}
+/* the pill whose character is highlighted reads pressed */
+.red-pill[aria-pressed="true"]{background:var(--yellow);}
+
 /* ---------- characters moment: THE WALKING STRIP (v2) ---------- */
 /* FP-style walking characters, UNMISSABLE: two lanes, auto-running.
-   LANE 1 (.characters): Poppy, the Original and the Mark travel
-   LEFT TO RIGHT across the whole red section (14s linear traverse,
-   looping, staggered — at load the Original is ~78% across, Poppy
-   ~50%, the Mark ~22%, so all three are visible at once, evenly
-   spaced, never overlapping). LANE 2 (.characters.return): Poppy
-   and the Original walk BACK, right to left (16s), smaller —
-   further back — and flipped to face their direction of travel.
-   No wordmark on the return lane: flipping it would mirror the
-   text. Characters are SMALL on purpose (220px / 180px wide):
-   small + travel + step bob reads as walking; a big flat picture
-   sliding reads as sliding.
+   LANE 1 (.characters): Poppy, the Original, the Mark and the Lips
+   Mark travel LEFT TO RIGHT across the whole red section (14s
+   linear traverse, looping, staggered — at load the Mark is ~12%
+   across, Poppy ~38%, the Original ~63%, the Lips Mark ~88%, so
+   all four are visible at once, evenly spaced, never overlapping).
+   LANE 2 (.characters.return): Poppy and the Original walk BACK,
+   right to left (16s), smaller — further back — and flipped to face
+   their direction of travel. No wordmark on the return lane:
+   flipping it would mirror the text. Characters are SMALL on
+   purpose (220px / 180px wide): small + travel + step bob reads as
+   walking; a big flat picture sliding reads as sliding.
    Step sync: the bob is 0.55s (1.8 steps/sec); at the 14s traverse
    speed (~140px/s desktop) that is a ~77px stride. The ground
    shadow pulses on the same 0.55s clock. Honest label: travel +
@@ -2006,11 +443,13 @@
   animation:charWalk 14s linear infinite;
   will-change:transform;
 }
-/* stagger: at load the Original is ~78% across, Poppy ~50%, the
-   Mark ~22% — all three visible, evenly spaced, never overlapping. */
-.character:nth-child(1){animation-delay:-7s;}
-.character:nth-child(2){animation-delay:-10.9s;}
-.character:nth-child(3){animation-delay:-3.1s;}
+/* stagger: at load the Mark is ~12% across, Poppy ~38%, the
+   Original ~63%, the Lips Mark ~88% — all four visible, evenly
+   spaced, never overlapping. */
+.character:nth-child(1){animation-delay:-5.25s;}
+.character:nth-child(2){animation-delay:-8.75s;}
+.character:nth-child(3){animation-delay:-1.75s;}
+.character:nth-child(4){animation-delay:-12.25s;}
 @keyframes charWalk{
   from{transform:translateX(-24vw);}
   to{transform:translateX(112vw);}
@@ -2031,6 +470,7 @@
 .character:nth-child(1) .character-stage::after{animation-delay:0s;}
 .character:nth-child(2) .character-stage::after{animation-delay:.18s;}
 .character:nth-child(3) .character-stage::after{animation-delay:.37s;}
+.character:nth-child(4) .character-stage::after{animation-delay:.55s;}
 @keyframes charShadow{
   0%,100%{transform:translateX(-50%) scale(1);opacity:.35;}
   25%{transform:translateX(-50%) scale(.78);opacity:.2;}
@@ -2048,6 +488,7 @@
 .character:nth-child(1) .character-stage img{animation-delay:0s;}
 .character:nth-child(2) .character-stage img{animation-delay:.18s;}
 .character:nth-child(3) .character-stage img{animation-delay:.37s;}
+.character:nth-child(4) .character-stage img{animation-delay:.55s;}
 /* RETURN LANE — the walk back: right to left, smaller (further
    back). The stage is flipped so the mascots face their direction
    of travel; captions are siblings of the stage, so they are NOT
@@ -2090,6 +531,11 @@
   padding:12px 20px;box-shadow:4px 4px 0 #14100F;
   min-width:170px;
 }
+/* v30 gap fix: the service-pill highlight — the matching walker's
+   name tag turns flat yellow while its pill is active, so the
+   response to a pill click is visible even as the walker keeps
+   moving. Flat colour only, no glow, no new label. */
+.character.hl figcaption{background:var(--yellow);}
 .character figcaption b{
   font-family:var(--display);font-weight:800;
   font-size:clamp(21px,2.6vw,26px);line-height:1.05;letter-spacing:.01em;
@@ -2103,106 +549,27 @@
   border:3px solid #14100F;border-radius:999px;
   padding:12px 20px;box-shadow:4px 4px 0 #14100F;
 }
-
-/* ---------- contact form finish ---------- */
-/* The form card must NOT jump on hover: .get-card:hover lifts every
-   other contact card, but a form that moves under the user's cursor
-   while typing is a defect. This selector (0,3,0) beats
-   .get-card:hover (0,2,0), so the form stays put. */
-.contact-form.get-card:hover{transform:none;box-shadow:7px 7px 0 #14100F;}
-/* <p> wrappers inside the form: .get-card p adds a 16px bottom
-   margin, which would double the grid gap — the grid owns spacing. */
-.contact-form p{margin:0;}
-.contact-form input,.contact-form textarea,.contact-form select{
-  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-}
-.contact-form select{cursor:pointer;}
-/* submit is a <button> wearing .get-cta: buttons do not take a
-   pointer cursor by default, and the pill already sets its font. */
-.contact-form .get-cta{cursor:pointer;}
-/* on-page confirmation — shown by main.js on submit; nothing is
-   sent anywhere. Mint fill, ink text (≈8:1), same card language. */
-.contact-form .contact-confirm{
-  margin:16px 0 0;
-  background:var(--mint);color:#14100F;
-  border:3.5px solid #14100F;border-radius:16px;
-  padding:16px 20px;box-shadow:4px 4px 0 #14100F;
-  font-size:16px;line-height:1.5;font-weight:500;
-}
-
-/* ---------- services: visual thumb + card CTA ---------- */
-/* v28 comparison — CHARACTER + ACTION: every service card carries a
-   real Popbery visual (wordmark / lips mascot / lips mark / original
-   cartoon) and a working "Start a project" link to #contact — a
-   real action that exists today. No invented services, prices or
-   claims; the generic line + "What you get" list stay honest. */
-.service-visual{
-  width:100%;height:64px;margin:0 0 16px;
-  border:3px solid #14100F;border-radius:16px;background:#FFFDF7;
-  display:flex;align-items:center;justify-content:center;overflow:hidden;
-}
-.service-visual img{max-width:82%;max-height:46px;width:auto;height:auto;display:block;}
-.card-cta{
-  display:inline-flex;align-items:center;gap:8px;
-  margin-top:auto;padding-top:16px;
-  font-weight:600;font-size:15.5px;color:#14100F;text-decoration:none;
-  border-bottom:3px solid #14100F;
-  transition:color var(--dur-state) var(--ease-out);
-}
-.card-cta:hover{color:var(--pink-deep);}
-.card-cta:focus-visible{outline:3px solid var(--grape);outline-offset:3px;}
-/* shared "next step" row for About / Process / Why / Bigword: the
-   lips mark + one real action (Start a project -> #contact). */
-.section-cta{
-  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;
-  margin:clamp(28px,4vw,40px) auto 0;
-}
-.section-cta img{
-  width:44px;height:44px;border-radius:50%;
-  border:3px solid #14100F;background:#FFFDF7;
-}
-.section-cta a{
-  display:inline-flex;align-items:center;gap:8px;min-height:48px;
-  padding:12px 24px;border-radius:999px;
-  background:var(--yellow);color:#14100F;border:3.5px solid #14100F;
-  box-shadow:5px 5px 0 #14100F;
-  font-family:var(--display);font-weight:800;font-size:19px;
-  text-decoration:none;
-  transition:transform var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out);
-}
-.section-cta a:hover{box-shadow:7px 7px 0 #14100F;}
-.section-cta a:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #14100F;}
-.section-cta a:focus-visible{outline:3px solid var(--grape);outline-offset:3px;}
-
-/* ---------- services "What you get" lists ---------- */
-/* "What you get" label — the <strong> inside each service card. */
-.service-card p strong{
-  display:block;font-family:var(--mono);font-weight:600;
-  font-size:13px;
-  margin:16px 0 8px;
-}
-.service-gets{
-  margin:0;padding-left:24px;list-style:disc;
-  font-size:16px;line-height:1.55;font-weight:500;color:#14100F;
-}
-.service-gets li{margin:0 0 8px;}
-.service-gets li::marker{color:var(--pink-deep);}
-.service-note{
-  margin:16px 0 0;font-size:14.5px;line-height:1.5;
-  font-weight:600;color:#14100F;opacity:.85;
-}
-
-/* ---------- v28 responsive ---------- */
+  .reveal{
+    opacity:0;transform:translate3d(0,26px,0) scale(.99);
+    transition:opacity .65s var(--ease-out) var(--d,0ms),transform .65s var(--ease-out) var(--d,0ms);
+    will-change:opacity,transform;
+  }
+  .reveal.in{opacity:1;transform:none;}
+@media print{ .reveal{opacity:1 !important;transform:none !important;} }
+.anim-off,.anim-off *,.anim-off::before,.anim-off::after,
+  .anim-off *::before,.anim-off *::after{animation-play-state:paused !important;}
 @media (max-width:560px){
   .red{padding-left:16px;padding-right:16px;}
-  .red-word{-webkit-text-stroke:2.5px #14100F;text-shadow:5px 5px 0 #14100F;}
   .red-sub{border-radius:20px;}
+  .red-pills{gap:12px;}
+  .red-pill{font-size:20px;padding:12px 20px;min-height:52px;}
   /* the walk keeps going on phones, faster (shorter track) */
   .characters{height:230px;}
   .character{width:min(200px,52vw);animation-duration:10s;}
-  .character:nth-child(1){animation-delay:-5s;}
-  .character:nth-child(2){animation-delay:-7.8s;}
-  .character:nth-child(3){animation-delay:-2.2s;}
+  .character:nth-child(1){animation-delay:-3.75s;}
+  .character:nth-child(2){animation-delay:-6.25s;}
+  .character:nth-child(3){animation-delay:-1.25s;}
+  .character:nth-child(4){animation-delay:-8.75s;}
   .character-stage{height:130px;}
   .characters.return{height:208px;}
   .characters.return .character{width:min(160px,42vw);animation-duration:11s;}
@@ -2210,19 +577,93 @@
   .characters.return .character:nth-child(2){animation-delay:-2.75s;}
   .characters.return .character-stage{height:110px;}
   .red-note{border-radius:20px;}
-  .contact-form .get-cta{width:100%;justify-content:center;}
 }
-/* reduced motion: the walk stops and the characters stand in their
-   static row again — absolutely-positioned walkers would otherwise
-   stack on top of each other at left:0. */
 @media (prefers-reduced-motion: reduce){
   .characters{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;
     gap:clamp(20px,4vw,44px);width:auto;margin-left:auto;height:auto;}
   .characters::after{display:none;}
   .character{position:static;flex:1 1 220px;max-width:320px;animation:none;}
+  /* v30 fix: the plain .character stop above (0,1,0) loses to
+     .characters.return .character (0,3,0) — the return lane kept
+     walking under reduced motion. Stop it (and its bob/shadow
+     children) with the higher-specificity !important rules. */
+  .characters.return .character{animation:none !important;}
+  .characters.return .character-stage img,
+  .characters.return .character-stage::after{animation:none !important;}
   .characters.return .character-stage{transform:none;}
   .character-stage img{animation:none;}
   .character-stage::after{animation:none;}
-  .contact-form,.contact-form .get-cta{transition:none;}
-  .contact-form.get-card:hover{transform:none;}
+}
+
+/* ---------- mobile hero (v30) ---------- */
+@media (max-width:640px){
+  .hero{padding-top:76px;padding-bottom:180px;}
+  /* v30: the extra bottom padding biases the centred poster group
+     upward, so the headline sits in the top third (~31% of an
+     844px viewport) instead of dead centre — FP's poster layout:
+     headline top, mascot middle, bleed line at the bottom. */
+  .pillnav{top:12px;padding:6px 16px;gap:12px;min-height:48px;}
+  .pill-wordmark img{height:28px;}
+  .pill-menu{font-size:18px;}
+  .pill-menu-panel{top:68px;min-width:220px;}
+  /* 72px: "I'M POPPY!" measures ~282px, 72% of a 390px viewport. */
+  .hero-headline .mega{font-size:72px;letter-spacing:0;}
+  /* v30 gap fix: mascot 45vw (~176px @390); the -48px margin is
+     measured from the PNG's 22.7% top padding (39.8px invisible
+     at 176px) so the visible lips still overlap the letters by
+     ~8px. */
+  .hero-mascot{margin-top:-48px;}
+  .hero-bleed{left:16px;right:16px;}
+  /* v29: the CSS bob, mobile amplitude — full step -8px, half
+     step -4px (desktop is -12px/-6px). Keyframes redefined
+     inside the media query override the desktop ones. */
+  @keyframes mascotFloat{
+    0%,100%{transform:translate(0,0) rotate(0deg);}
+    25%{transform:translate(-6px,-8px) rotate(2deg);}
+    50%{transform:translate(0,0) rotate(0deg);}
+    75%{transform:translate(6px,-4px) rotate(-2deg);}
+  }
+  /* v28 polish: hero walk, mobile amplitude — +/-15px (desktop
+     +/-22px). Same 4s / 8-leg clock. */
+  @keyframes mascotBreath{
+    0%{transform:translateX(-15px) scale(1);}
+    12.5%{transform:translateX(-7.5px) scale(1.01);}
+    25%{transform:translateX(0) scale(1.02);}
+    37.5%{transform:translateX(7.5px) scale(1.01);}
+    50%{transform:translateX(15px) scale(1);}
+    62.5%{transform:translateX(7.5px) scale(1.01);}
+    75%{transform:translateX(0) scale(1.02);}
+    87.5%{transform:translateX(-7.5px) scale(1.01);}
+    100%{transform:translateX(-15px) scale(1);}
+  }
+}
+/* 360px phones: headline steps down to 68px (~266px, 74% of 360px). */
+@media (max-width:380px){
+  .hero-headline .mega{font-size:68px;}
+  /* v30 gap fix: mascot 45vw (~162px @360); -45px measured from the
+     PNG's 22.7% top padding (36.8px invisible at 162px) for the
+     same ~8px visible overlap. */
+  .hero-mascot{margin-top:-45px;}
+}
+/* Short desktop/laptop viewports (e.g. 1366x768): the hero compacts
+   instead of clipping — headline 24vh, mascot 380px, bleed 72px. */
+@media (min-width:641px) and (max-height:820px){
+  .hero-headline .mega{font-size:min(16vw,24vh,240px);}
+  .hero-mascot{width:min(380px,45vw);margin-top:-94px;}
+  .hero-bleed{font-size:clamp(44px,6.7vw,72px);}
+}
+
+/* ---------- reduced motion (v30) ----------
+   The mascot's life (bob / breath / wave / blink / hop) and the
+   walking lanes stop; the hero rests at its final state — headline,
+   mascot and bleed line all visible, no entrance to skip. The walk
+   restores its static row (rule above, v28). */
+@media (prefers-reduced-motion: reduce){
+  .mascot-float,.mascot-breath,.mascot-wave,.mascot-blink,.mascot-img{
+    animation:none !important;
+  }
+  .reveal{opacity:1;transform:none;transition:none;}
+  .pill-menu-panel.open{animation:none;}
+  .pill-menu,.pill-wordmark{transition:none;}
+  html{scroll-behavior:auto;}
 }
