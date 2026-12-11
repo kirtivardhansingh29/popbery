@@ -4,7 +4,7 @@
 
   /* ---------- marquee content ---------- */
   /* Agency-neutral words (v27): Popbery is a marketing agency, so the
-     marquee names services, not berry products. No invented claims. */
+     marquee names agency services. No invented claims. */
   var chunk = "<span>POPBERY</span><span class='alt'>✦</span><span>BRANDING</span><span class='alt'>✦</span><span>SOCIAL</span><span class='alt'>✦</span><span>CAMPAIGNS</span><span class='alt'>✦</span><span>CONTENT</span><span class='alt'>✦</span>";
   var marqueeTrack = document.getElementById("marqueeTrack");
   if (marqueeTrack) marqueeTrack.innerHTML = chunk + chunk + chunk + chunk;
@@ -25,9 +25,10 @@
      Headline scales to ~3x desktop (2.6x mobile) so it CROPS past the
      viewport (overflow hidden on .hero clips it, by design — v24
      capped at 1.6x and never clipped). The mascot (#stage) slides
-     down/out and fades; the hero background sweeps lavender #CDC2FF
-     -> pink #FF0A6B. Reduced motion: no scroll-zoom at all, the hero
-     rests at natural size.
+     down/out and fades; the hero background sweeps violet #8584bd
+     -> pink #FF0A6B (v29: the stage is FP violet, not lavender).
+     Reduced motion: no scroll-zoom at all, the hero rests at natural
+     size.
      If ScrollTrigger is missing (vendored file failed to load), the
      old hand-rolled rAF loop runs instead — see initLegacyScroll()
      below. That is the ONLY place the rAF loop lives. */
@@ -36,20 +37,16 @@
   var stage = document.getElementById("stage");
   var bigword = document.getElementById("bigword");
   var bigWordText = document.getElementById("bigWordText");
-  var lav = [205,194,255], pink = [255,10,107];
-  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  if (dark){ lav = [74,61,143]; }
+  var lav = [133,132,189], pink = [255,10,107]; /* violet #8584bd -> pink #FF0A6B */
   var heroEased = 0; /* scroll progress 0..1, shared with the particle layer */
   var currentFade = 1; /* --fade value the hero currently carries */
   var lastBg = "";
-  /* background: smootherstep of scroll progress, lavender -> pink.
-     Guard: while the intro is running (html.intro-running) the intro
-     timeline owns hero.style.background — repainting here would fight
-     it and flicker one frame. Scroll progress resumes owning the
-     background once the intro settles (intro-done). */
+  /* background: smootherstep of scroll progress, violet -> pink.
+     v29: no intro owns the hero any more (js/intro.js deleted), so
+     there is no intro-running guard here — scroll progress owns the
+     background from the first paint. */
   function paintHeroBg(p){
     if (!hero) return;
-    if (document.documentElement.classList.contains("intro-running")) return;
     var bgP = p * p * (3 - 2 * p);
     var bg = "rgb(" +
       Math.round(lav[0] + (pink[0]-lav[0]) * bgP) + "," +
@@ -57,31 +54,26 @@
       Math.round(lav[2] + (pink[2]-lav[2]) * bgP) + ")";
     if (bg !== lastBg){ lastBg = bg; hero.style.background = bg; }
   }
-  /* scheme flip mid-visit: re-derive the lavender end and repaint */
+  /* scheme flip mid-visit: re-derive the violet end and repaint.
+     v29: the hero stage stays FP violet #8584bd in both schemes. */
   var schemeMq = window.matchMedia("(prefers-color-scheme: dark)");
   function onScheme(){
-    lav = schemeMq.matches ? [74,61,143] : [205,194,255];
+    lav = [133,132,189];
     lastBg = "";
     paintHeroBg(heroEased);
   }
   if (schemeMq.addEventListener) schemeMq.addEventListener("change", onScheme);
 
-  /* ---------- particle intro gate ----------
-     The particle canvases stay at opacity 0 until the intro settles:
-     intro.js fires 'popbery:intro-settled' on document, then they
-     fade in over 1.2s. Backstops so the hero is never left bare: if
-     the event never fires within 6s of load, fade in anyway; if
-     intro.js is absent entirely (no window.__popberyV25 by window
-     load), show them immediately. Reduced motion runs no intro, so
-     the gate opens at once. The bg canvas opacity is gate x --fade:
-     the inline opacity below replaces the CSS opacity:var(--fade,1)
-     rule, so the scroll-linked fade is re-applied here from
-     currentFade (kept in step with --fade by both scroll paths). */
-  var particleBgEl = document.getElementById("particleBg");
+  /* ---------- tap-burst canvas gate (fg only) ----------
+     v29-unslop: the ambient bg layer is deleted, so the gate only
+     fades the fg canvas (tap bursts) in with the first frame. The
+     old gate waited for the intro to settle; the intro is deleted,
+     so there is nothing to wait for — the hero IS the first frame.
+     Reduced motion opens the gate at once too (the canvas is inert
+     until a tap; reduced motion never bursts). */
   var particleFgEl = document.getElementById("particleFg");
   var particleGate = 0;
   function syncParticleOpacity(){
-    if (particleBgEl) particleBgEl.style.opacity = (particleGate * currentFade).toFixed(3);
     if (particleFgEl) particleFgEl.style.opacity = particleGate.toFixed(3);
   }
   var particleGateOpened = false;
@@ -99,25 +91,9 @@
       syncParticleOpacity();
     }
   }
-  document.addEventListener("popbery:intro-settled", openParticleGate);
-  /* Replay / re-scroll: the intro runs again, so the particles hide
-     again for its duration and fade back in on the next settle. */
-  document.addEventListener("popbery:intro-started", function(){
-    if (particleGateTween && particleGateTween.kill) particleGateTween.kill();
-    particleGateTween = null;
-    particleGateOpened = false;
-    particleGate = 0;
-    syncParticleOpacity();
-  });
-  /* 6s backstop: skipped if an intro (re)play is running at that
-     moment, so it can never open the gate mid-replay. */
-  setTimeout(function(){
-    if (!document.documentElement.classList.contains("intro-running")) openParticleGate();
-  }, 6000);
-  window.addEventListener("load", function(){
-    if (!window.__popberyV25) openParticleGate();
-  });
-  if (reduceMotion) openParticleGate();
+  /* v29: no intro events exist any more — open the gate immediately,
+     so the bursts canvas fades in with the first frame. */
+  openParticleGate();
   syncParticleOpacity();
 
   /* ---------- scroll driver: ScrollTrigger, legacy rAF fallback ---------- */
@@ -197,7 +173,7 @@
   /* Legacy rAF fallback: ONLY runs when ScrollTrigger failed to load.
      Same behaviour as v24 — a damped rAF loop lerps the rendered
      progress toward the scroll position and drives the same CSS vars
-     (--zoom capped 1.6x/1.45x, mascot slide/fade, lavender -> pink).
+     (--zoom capped 1.6x/1.45x, mascot slide/fade, violet -> pink).
      Kept deliberately: the task requires a working fallback if the
      vendored ScrollTrigger is missing. */
   function initLegacyScroll(){
@@ -234,7 +210,7 @@
       setHeroVar("--head-y", (eased * 3.5).toFixed(2) + "vh");
       setHeroVar("--fade", currentFade.toFixed(3));
       /* background takes a smootherstep of the same progress, so the
-         lavender -> pink handoff eases in and out at both ends instead
+         violet -> pink handoff eases in and out at both ends instead
          of changing fastest on the first scroll tick; the end colour is
          the same pink the marquee/meet bands continue from */
       paintHeroBg(eased);
@@ -285,95 +261,28 @@
     renderBigWord(wordCur);
   }
 
-  /* ---------- particle centrepiece + parallax + trail ----------
-     Canvas only, no library. A glowing particle "P" (sampled from the
-     letterform) plus a tilted particle orbit turn slowly in 3D behind
-     the mascot; petals/sparkles drift across; tap bursts and a pointer
-     trail ride the foreground canvas. Counts and DPR are capped on
-     mobile, the loop pauses off-screen, and reduced motion gets one
-     still frame with no trail/burst/parallax. */
+  /* ---------- tap bursts (fg canvas only) ----------
+     v29-unslop: the ambient bg layer (particle P + orbit + drifting
+     debris) is deleted — decorative filler. Only the fg canvas
+     remains, for tap bursts: direct feedback to a tap, not ambient
+     motion. The loop runs only while bursts are alive (it stops
+     itself when the last spark fades), and reduced motion gets no
+     bursts at all. The pointer trail and the mouse parallax are
+     deleted with the ambient layer. */
   var particleBurst = null; /* set below; mascot tap calls it */
   (function(){
-    var bg = document.getElementById("particleBg");
     var fg = document.getElementById("particleFg");
-    if (!bg || !fg || !bg.getContext || !hero || !stage) return;
-    var bctx = bg.getContext("2d"), fctx = fg.getContext("2d");
-    var COLORS = ["#FF0A6B","#FF2E88","#FF7EB0","#D9005B","#7B3FE4","#9B6BFF","#FFF6E9","#FFFFFF"];
-    var W = 0, H = 0, mobile = false, pDots = [], orbit = [], debris = [], sparks = [];
-    var px = 0, py = 0, pxT = 0, pyT = 0; /* eased parallax + targets */
-    var running = false, rafId = null, lastT = 0, startT = performance.now();
-    var heroVisible = true; /* IO below keeps this honest after load */
-
-    function pickColor(core){
-      /* denser, glowing white-pink near the centre of the P */
-      var r = Math.random();
-      if (core > 0.72 && r < 0.55) return r < 0.28 ? "#FFFFFF" : "#FFD3E6";
-      return COLORS[(Math.random() * COLORS.length) | 0];
-    }
-    function buildP(count){
-      var off = document.createElement("canvas");
-      off.width = 300; off.height = 380;
-      var o = off.getContext("2d");
-      o.font = "800 360px 'Barlow Condensed', Anton, 'Arial Black', sans-serif";
-      o.textAlign = "center"; o.textBaseline = "middle";
-      o.fillStyle = "#fff";
-      o.fillText("P", 150, 198);
-      var data;
-      try { data = o.getImageData(0, 0, 300, 380).data; } catch (e) { return []; }
-      var pts = [];
-      for (var y = 0; y < 380; y += 3)
-        for (var x = 0; x < 300; x += 3)
-          if (data[(y * 300 + x) * 4 + 3] > 120) pts.push([x, y]);
-      /* shuffle, then take the capped count */
-      for (var i = pts.length - 1; i > 0; i--){
-        var j = (Math.random() * (i + 1)) | 0, tmp = pts[i]; pts[i] = pts[j]; pts[j] = tmp;
-      }
-      /* normalise to the glyph's own bbox — the letterform only fills
-         part of the sampling box, and the P must read at full size */
-      var minX = 300, maxX = 0, minY = 380, maxY = 0;
-      pts.forEach(function(p){
-        if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
-        if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
-      });
-      var dots = [], n = Math.min(count, pts.length);
-      for (var k = 0; k < n; k++){
-        var nx = (pts[k][0] - minX) / Math.max(1, maxX - minX) - 0.5;
-        var ny = (pts[k][1] - minY) / Math.max(1, maxY - minY) - 0.5;
-        var core = Math.max(0, 1 - Math.sqrt(nx * nx * 1.9 + ny * ny) * 1.55);
-        dots.push({
-          x: nx, y: ny, z: (Math.random() - 0.5) * 0.3,
-          s: 1.1 + Math.random() * 2.1 + core * 1.2,
-          c: pickColor(core), core: core,
-          ph: Math.random() * 6.283, sp: 0.7 + Math.random() * 1.8
-        });
-      }
-      return dots;
-    }
+    if (!fg || !fg.getContext || !hero) return;
+    var fctx = fg.getContext("2d");
+    var COLORS = ["#FF0A6B","#FF2E88","#FF7EB0","#FFD91A","#7B3FE4","#9B6BFF","#FFF6E9","#FFFFFF"];
+    var W = 0, H = 0, mobile = false, sparks = [];
+    var running = false, rafId = null, lastT = 0;
     function build(){
       mobile = window.innerWidth <= 640;
       W = hero.clientWidth; H = hero.clientHeight;
       var dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.15);
-      [bg, fg].forEach(function(cv){
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      });
-      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fg.width = Math.round(W * dpr); fg.height = Math.round(H * dpr);
       fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pDots = buildP(mobile ? 1100 : 2000);
-      orbit = [];
-      var on = mobile ? 170 : 300;
-      for (var i = 0; i < on; i++)
-        orbit.push({ a: Math.random() * 6.283, r: 0.68 + Math.random() * 0.13,
-          s: 0.8 + Math.random() * 1.7, c: pickColor(0.3),
-          ph: Math.random() * 6.283, sp: 0.8 + Math.random() * 1.6 });
-      debris = [];
-      var dn = mobile ? 38 : 60;
-      for (var d = 0; d < dn; d++)
-        debris.push({ x: Math.random(), y: Math.random(),
-          vx: (Math.random() - 0.5) * 14 + 7, vy: 5 + Math.random() * 13,
-          s: 3 + Math.random() * 6, rot: Math.random() * 6.283,
-          vr: (Math.random() - 0.5) * 1.6, kind: d % 3,
-          c: COLORS[(Math.random() * COLORS.length) | 0],
-          ph: Math.random() * 6.283 });
     }
     function star(ctx, x, y, r, rot){
       ctx.beginPath();
@@ -383,87 +292,6 @@
         if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
       }
       ctx.closePath(); ctx.fill();
-    }
-    function drawBg(t, dt, sRect, hRect){
-      bctx.clearRect(0, 0, W, H);
-      if (!sRect){ sRect = stage.getBoundingClientRect(); hRect = hero.getBoundingClientRect(); }
-      var cx = sRect.left - hRect.left + sRect.width / 2 - px * 22;
-      var cy = sRect.top - hRect.top + sRect.height / 2 - py * 14 - heroEased * 20;
-      var stageW = sRect.width;
-      var pH = stageW * 1.92, pW = pH * 0.62;
-      var pcx = cx - stageW * 0.07; /* P sits a touch left of the mascot */
-      var ang = reduceMotion ? -0.32 : t * 6.283 / 16; /* one 3D turn / 16s */
-      var cosA = Math.cos(ang), sinA = Math.sin(ang);
-      var tilt = Math.sin(t * 0.45) * 0.10;
-      var breathe = 1 + Math.sin(t * 0.8) * 0.015;
-      var topFade = sRect.top - hRect.top, botFade = sRect.bottom - hRect.top;
-      var i, d, x3, z3, persp, sx, sy, tw, alpha;
-      /* particle P, projected from 3D */
-      for (i = 0; i < pDots.length; i++){
-        d = pDots[i];
-        x3 = d.x * cosA + d.z * sinA;
-        z3 = -d.x * sinA + d.z * cosA;
-        persp = 1.6 / (1.6 - z3);
-        sx = pcx + x3 * pW * persp * breathe + Math.sin(t * d.sp + d.ph) * 2.2;
-        sy = cy + (d.y + d.x * tilt) * pH * persp * breathe + Math.cos(t * d.sp * 0.9 + d.ph) * 2.2;
-        tw = 0.62 + 0.38 * Math.sin(t * (1.6 + d.sp) + d.ph * 3);
-        alpha = (0.46 + d.core * 0.54) * tw * (0.55 + persp * 0.45);
-        /* keep headline / sub-headline zones readable: dots behind
-           those bands fade down (they are behind the text regardless) */
-        if (sy < topFade) alpha *= 0.5; else if (sy > botFade) alpha *= 0.6;
-        bctx.globalAlpha = Math.min(1, alpha);
-        bctx.fillStyle = d.c;
-        bctx.beginPath();
-        bctx.arc(sx, sy, d.s * persp * (0.8 + tw * 0.35), 0, 6.283);
-        bctx.fill();
-        if (d.core > 0.8 && i % 5 === 0){ /* soft glow halo, core only */
-          bctx.globalAlpha = alpha * 0.22;
-          bctx.beginPath();
-          bctx.arc(sx, sy, d.s * persp * 3.4, 0, 6.283);
-          bctx.fill();
-        }
-      }
-      /* tilted particle orbit around the mascot */
-      var oAng = reduceMotion ? 0.6 : t * 0.22;
-      for (i = 0; i < orbit.length; i++){
-        d = orbit[i];
-        var a = d.a + oAng;
-        var ox = Math.cos(a) * d.r, oy = Math.sin(a) * d.r * 0.42;
-        var depth = Math.sin(a) * 0.5 + 0.5;
-        sx = cx + (ox * Math.cos(-0.32) - oy * Math.sin(-0.32)) * stageW * 1.38;
-        sy = cy + (ox * Math.sin(-0.32) + oy * Math.cos(-0.32)) * stageW * 1.38;
-        tw = 0.6 + 0.4 * Math.sin(t * d.sp * 2 + d.ph);
-        alpha = (0.25 + depth * 0.65) * tw;
-        if (sy < topFade) alpha *= 0.4;
-        bctx.globalAlpha = Math.min(1, alpha);
-        bctx.fillStyle = d.c;
-        bctx.beginPath();
-        bctx.arc(sx, sy, d.s * (0.6 + depth * 0.8), 0, 6.283);
-        bctx.fill();
-      }
-      /* drifting petals / sparkles / dots across the hero */
-      for (i = 0; i < debris.length; i++){
-        d = debris[i];
-        if (!reduceMotion && dt){
-          d.x += (d.vx * dt) / W; d.y += (d.vy * dt) / H; d.rot += d.vr * dt;
-          if (d.x > 1.04) d.x = -0.04; if (d.x < -0.04) d.x = 1.04;
-          if (d.y > 1.04) d.y = -0.04;
-        }
-        sx = d.x * W + Math.sin(t * 0.9 + d.ph) * 9 - px * 14;
-        sy = d.y * H + Math.cos(t * 0.7 + d.ph) * 7 - py * 9;
-        bctx.globalAlpha = 0.4 + 0.35 * Math.sin(t * 1.8 + d.ph * 2);
-        bctx.fillStyle = d.c;
-        if (d.kind === 0){ /* petal */
-          bctx.save(); bctx.translate(sx, sy); bctx.rotate(d.rot);
-          bctx.beginPath(); bctx.ellipse(0, 0, d.s, d.s * 0.45, 0, 0, 6.283); bctx.fill();
-          bctx.restore();
-        } else if (d.kind === 1){ /* sparkle */
-          star(bctx, sx, sy, d.s * (0.8 + 0.3 * Math.sin(t * 2.4 + d.ph)), d.rot);
-        } else {
-          bctx.beginPath(); bctx.arc(sx, sy, d.s * 0.32, 0, 6.283); bctx.fill();
-        }
-      }
-      bctx.globalAlpha = 1;
     }
     function drawFg(dt){
       fctx.clearRect(0, 0, W, H);
@@ -488,36 +316,18 @@
       }
       fctx.globalAlpha = 1;
     }
-    var lastPx = null, lastPy = null, lastBgDraw = 0, fgDirty = false;
+    var fgDirty = false;
     function frame(now){
       if (!running) return;
       var dt = Math.min(0.05, (now - lastT) / 1000 || 0.016);
       lastT = now;
-      /* eased camera parallax shared by every hero layer; only write
-         the vars while they are actually changing */
-      px += (pxT - px) * 0.055; py += (pyT - py) * 0.055;
-      var pxS = px.toFixed(4), pyS = py.toFixed(4);
-      if (pxS !== lastPx){ lastPx = pxS; hero.style.setProperty("--px", pxS); }
-      if (pyS !== lastPy){ lastPy = pyS; hero.style.setProperty("--py", pyS); }
-      /* background layer capped near 30fps: halving its full-viewport
-         repaint is the single biggest frame saving, and nothing in it
-         moves fast enough to tell. dt accumulates so debris speed is
-         unchanged. Foreground (burst/trail) stays at full rate, but
-         only repaints while sparks exist or a clear is owed. */
-      if (now - lastBgDraw >= 32){
-        var bgDt = Math.min(0.1, (now - lastBgDraw) / 1000 || dt);
-        lastBgDraw = now;
-        /* layout rects are read only on frames that actually repaint
-           the background — between draws the loop touches no layout */
-        drawBg((now - startT) / 1000, bgDt,
-               stage.getBoundingClientRect(), hero.getBoundingClientRect());
-      }
       if (sparks.length){ drawFg(dt); fgDirty = true; }
       else if (fgDirty){ fctx.clearRect(0, 0, W, H); fgDirty = false; }
+      if (!sparks.length && !fgDirty){ running = false; rafId = null; return; }
       rafId = requestAnimationFrame(frame);
     }
     function start(){
-      if (running || reduceMotion || !heroVisible || document.hidden) return;
+      if (running || reduceMotion || document.hidden) return;
       running = true; lastT = performance.now();
       rafId = requestAnimationFrame(frame);
     }
@@ -542,63 +352,15 @@
       if (sparks.length > 420) sparks.splice(0, sparks.length - 420);
       start();
     };
-    /* pointer trail: short fading sparkles behind mouse / touch */
-    var lastTrail = { x: -99, y: -99, t: 0 };
-    if (!reduceMotion){
-      hero.addEventListener("pointermove", function(e){
-        var r = hero.getBoundingClientRect();
-        var x = e.clientX - r.left, y = e.clientY - r.top;
-        var now = performance.now();
-        var dx = x - lastTrail.x, dy = y - lastTrail.y;
-        if (dx * dx + dy * dy < 180 && now - lastTrail.t < 45) return;
-        lastTrail = { x: x, y: y, t: now };
-        for (var i = 0; i < 3; i++)
-          sparks.push({ x: x + (Math.random() - 0.5) * 14, y: y + (Math.random() - 0.5) * 14,
-            vx: (Math.random() - 0.5) * 36, vy: -18 - Math.random() * 42,
-            grav: -26, s: 2.6 + Math.random() * 4.4, kind: i % 2,
-            c: COLORS[(Math.random() * COLORS.length) | 0],
-            rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 6,
-            life: 0.42 + Math.random() * 0.3, max: 0.72 });
-        if (sparks.length > 420) sparks.splice(0, sparks.length - 420);
-        start();
-      }, { passive: true });
-    }
-    /* desktop mouse parallax targets (eased in the frame loop; width
-       guard inside keeps touch layouts on scroll parallax instead) */
-    if (!reduceMotion){
-      hero.addEventListener("mousemove", function(e){
-        if (window.innerWidth <= 640) return;
-        pxT = e.clientX / window.innerWidth - 0.5;
-        pyT = e.clientY / window.innerHeight - 0.5;
-      });
-      hero.addEventListener("mouseleave", function(){ pxT = 0; pyT = 0; });
-    }
     var resizeTimer = null;
     window.addEventListener("resize", function(){
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function(){
-        build();
-        if (reduceMotion) drawBg(0, 0);
-      }, 160);
+      resizeTimer = setTimeout(build, 160);
     });
     build();
-    if (reduceMotion){
-      drawBg(0, 0); /* one still particle P, no motion at all */
-    } else {
-      /* rebuild the P once Anton is actually in, so the letterform is
-         sampled from the display face, not the fallback */
-      if (document.fonts && document.fonts.ready)
-        document.fonts.ready.then(function(){ pDots = buildP(mobile ? 1100 : 2000); });
-      if ("IntersectionObserver" in window){
-        new IntersectionObserver(function(entries){
-          heroVisible = entries[0].isIntersecting;
-          if (heroVisible) start(); else stop();
-        }, { threshold: 0.02 }).observe(hero);
-      } else start();
-      document.addEventListener("visibilitychange", function(){
-        if (document.hidden) stop(); else if (heroVisible) start();
-      });
-    }
+    document.addEventListener("visibilitychange", function(){
+      if (document.hidden) stop();
+    });
   })();
 
   /* ---------- pop burst ---------- */
@@ -611,7 +373,7 @@
       { transform:"scale(1)" },
       { transform:"scale(1.55) rotate(-6deg)", offset:.45 },
       { transform:"scale(1)" }
-    ], { duration:380, easing:"cubic-bezier(.2,1.6,.3,1)" });
+    ], { duration:380, easing:"cubic-bezier(.22,1,.36,1)" });
   }
   function updatePopCounts(){
     if (popCount){ popCount.textContent = pops; pulseEl(popCount); }
@@ -654,7 +416,7 @@
       { transform:"translateY(7px) scale(1.16,.8)", offset:.32 },
       { transform:"translateY(-15px) scale(.93,1.1)", offset:.62 },
       { transform:"translateY(0) scale(1,1)" }
-    ], { duration:520, easing:"cubic-bezier(.2,1.4,.3,1)" });
+    ], { duration:520, easing:"cubic-bezier(.22,1,.36,1)" });
   }
 
   var mascotImg = document.getElementById("mascotImg");
@@ -671,8 +433,8 @@
     if (particleBurst) particleBurst(rect.left - hRect.left + rect.width/2, rect.top - hRect.top + rect.height/2);
   });
 
-  /* ---------- flavour picker (brand-colour demo) ----------
-     v27: the picker is a brand-colour demo, not a product catalogue.
+  /* ---------- colour picker (brand-colour demo) ----------
+     v27: the picker is a brand-colour demo.
      Labels come from the markup's data-name/data-desc attributes
      (index.html owns them); this code only swaps the preview colours
      and text. If the Structure Agent removes the picker markup, the
@@ -681,42 +443,25 @@
   var pName = document.getElementById("previewName");
   var pDesc = document.getElementById("previewDesc");
   var pImg = document.getElementById("previewImg");
-  var flavPickerOn = !!(disc && pName && pDesc && pImg);
+  var colourPickerOn = !!(disc && pName && pDesc && pImg);
   var previewStage = disc ? disc.parentElement : null;
-  var flavs = document.querySelectorAll(".flav");
-  var flavToken = 0;
-  var flavAnims = [];   /* tracked so a rapid re-tap replaces, never stacks */
-  function flavAnimate(el, frames, opts){
+  var colours = document.querySelectorAll(".colour");
+  var colourToken = 0;
+  var colourAnims = [];   /* tracked so a rapid re-tap replaces, never stacks */
+  function colourAnimate(el, frames, opts){
     var a = el.animate(frames, opts);
-    flavAnims.push(a);
+    colourAnims.push(a);
     return a;
   }
-  /* v25 data fix (Lemon Zing): the shipped markup carries the wrong
-     inner colour (#CDC2FF lavender) in data-inner and in the swatch
-     gradient. main.js owns js/main.js only, so the correction is
-     applied here at load — the markup itself still needs fixing by
-     whoever owns index.html. Lemon-yellow is #FFD91A. The swatch
-     gradient is rebuilt from the (corrected) data attributes, same
-     pattern as the other flavours: inner 0–52%, ink ring 53–58%,
-     disc 59–100%. The other three flavours are untouched. */
-  if (flavPickerOn){
-  var lemonBtn = null;
-  flavs.forEach(function(b){
-    if (b.getAttribute("data-name") === "Lemon Zing") lemonBtn = b;
-  });
-  if (lemonBtn){
-    lemonBtn.setAttribute("data-inner", "#FFD91A");
-    var lemonSwatch = lemonBtn.querySelector(".swatch");
-    if (lemonSwatch){
-      lemonSwatch.style.background =
-        "radial-gradient(circle," + lemonBtn.getAttribute("data-inner") +
-        " 0 52%,#14100F 53% 58%," + lemonBtn.getAttribute("data-disc") + " 59% 100%)";
-    }
-  }
-  flavs.forEach(function(btn){
+  /* v28: the dead v25 "Lemon Zing" data fix is deleted — the markup
+     was renamed to "Lemon Yellow" in v27, so the lookup never
+     matched anything. The markup's data attributes are correct
+     as shipped; no JS correction is needed. */
+  if (colourPickerOn){
+  colours.forEach(function(btn){
     btn.addEventListener("click", function(){
       var already = btn.getAttribute("aria-pressed") === "true";
-      flavs.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+      colours.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
       btn.setAttribute("aria-pressed","true");
       /* Outer disc + contrasting inner disc + contrasting mascot outline
          + soft mascot tint; the inner disc is never pink, so the mascot
@@ -734,19 +479,19 @@
         pDesc.textContent = desc;
         return;
       }
-      flavAnims.forEach(function(a){ a.cancel(); });
-      flavAnims = [];
-      var token = ++flavToken;
+      colourAnims.forEach(function(a){ a.cancel(); });
+      colourAnims = [];
+      var token = ++colourToken;
       /* gentle anticipation + settle on the same .65s clock as the
          colour cross-fade: a small squash, a lift, a soft landing —
          enough life without masking the fade itself */
-      flavAnimate(disc, [
+      colourAnimate(disc, [
         { transform:"scale(1)", easing:"cubic-bezier(.55,0,.85,.36)" },
         { transform:"scale(.985)", offset:.18, easing:"cubic-bezier(.22,1,.36,1)" },
         { transform:"scale(1.012)", offset:.62, easing:"cubic-bezier(.22,1,.36,1)" },
         { transform:"scale(1)" }
       ], { duration:650 });
-      flavAnimate(pImg, [
+      colourAnimate(pImg, [
         { transform:"translateY(0) rotate(0deg) scale(1,1)", easing:"cubic-bezier(.55,0,.85,.36)" },
         { transform:"translateY(5px) rotate(1.5deg) scale(1.05,.94)", offset:.18, easing:"cubic-bezier(.22,1,.36,1)" },
         { transform:"translateY(-10px) rotate(-2deg) scale(.97,1.03)", offset:.58, easing:"cubic-bezier(.55,0,.85,.36)" },
@@ -755,28 +500,28 @@
       ], { duration:650 });
       /* particles leave on the release, not on the squash */
       setTimeout(function(){
-        if (token !== flavToken) return;
+        if (token !== colourToken) return;
         burst(previewStage, previewStage.offsetWidth/2, previewStage.offsetHeight/2, 10);
       }, 170);
-      /* same flavour already showing: settle + burst, no text fade
+      /* same colour already showing: settle + burst, no text fade
          (if a previous fade was interrupted mid-swap, fall through
-         so the text still lands on this flavour) */
+         so the text still lands on this colour) */
       if (already && pName.textContent === name) return;
       /* text cross-fade on the colour clock: out over the first
          ~280ms, swap at the midpoint, back in with the same ease-out
          the colours settle with */
       [pName, pDesc].forEach(function(el, i){
-        flavAnimate(el, [
+        colourAnimate(el, [
           { opacity:(i ? .88 : 1), transform:"translateY(0)" },
           { opacity:0, transform:"translateY(" + (i ? 8 : -8) + "px)" }
         ], { duration:280, easing:"cubic-bezier(.55,0,.85,.36)", fill:"forwards" });
       });
       setTimeout(function(){
-        if (token !== flavToken) return;
+        if (token !== colourToken) return;
         pName.textContent = name;
         pDesc.textContent = desc;
         [pName, pDesc].forEach(function(el, i){
-          flavAnimate(el, [
+          colourAnimate(el, [
             { opacity:0, transform:"translateY(" + (i ? -8 : 8) + "px)" },
             { opacity:(i ? .88 : 1), transform:"translateY(0)" }
           ], { duration:360, delay:i * 40, easing:"cubic-bezier(.22,1,.36,1)", fill:"forwards" });
@@ -792,104 +537,10 @@
   var status = document.getElementById("playStatus");
   var turbo = false;
 
-  /* ---------- ring driver: smooth turbo ----------
-     A CSS animation-duration swap jumps both phase and speed, so the
-     play ring + its counter-orbit are driven by rAF instead: angle is
-     integrated from angular velocity, and turbo eases that velocity
-     between normal (ring 12s/turn, orbit 20s/turn backwards) and
-     turbo (ring 1.7s/turn, orbit scaled by the same factor) over
-     ~0.8s with a smoothstep, in both directions. Toggling mid-ramp
-     re-ramps from the current speed, so there is never a jump.
-     Reduced motion keeps the CSS still frame and never starts this. */
-  var ringDrive = null;
-  if (!reduceMotion){
-    (function(){
-      if (!playStrip) return;
-      var ringEl = playStrip.querySelector(".play-ring");
-      var orbitEl = playStrip.querySelector(".play-orbit");
-      if (!ringEl || !orbitEl) return;
-      var RING_NORMAL = 360 / 12;          /* deg per second */
-      var RING_TURBO = 360 / 1.7;
-      var ORBIT_NORMAL = -360 / 20;        /* slower, counter-rotating */
-      var ORBIT_TURBO = ORBIT_NORMAL * (RING_TURBO / RING_NORMAL);
-      var RAMP = 0.8;                      /* seconds to ease speed */
-      function currentAngle(el){
-        var t = window.getComputedStyle(el).transform;
-        if (!t || t === "none") return 0;
-        var m = t.match(/matrix\(([^)]+)\)/);
-        if (!m) return 0;
-        var p = m[1].split(",").map(parseFloat);
-        return Math.atan2(p[1], p[0]) * 180 / Math.PI;
-      }
-      /* take over at the CSS animations' current angles: no jump */
-      var ringAngle = currentAngle(ringEl);
-      var orbitAngle = currentAngle(orbitEl);
-      var ringSpeed = RING_NORMAL, orbitSpeed = ORBIT_NORMAL;
-      var ramp = null;
-      function apply(){
-        ringEl.style.transform = "rotate(" + ringAngle.toFixed(3) + "deg)";
-        orbitEl.style.transform = "rotate(" + orbitAngle.toFixed(3) + "deg)";
-      }
-      playStrip.classList.add("js-drive");
-      apply();
-      function smooth(k){ return k * k * (3 - 2 * k); }
-      function step(dt){
-        var rs = ringSpeed, os = orbitSpeed;
-        if (ramp){
-          var e0 = smooth(Math.min(1, ramp.elapsed / RAMP));
-          ramp.elapsed += dt;
-          var e1 = smooth(Math.min(1, ramp.elapsed / RAMP));
-          var eAvg = (e0 + e1) / 2;
-          rs = ramp.fromRing + (ramp.toRing - ramp.fromRing) * eAvg;
-          os = ramp.fromOrbit + (ramp.toOrbit - ramp.fromOrbit) * eAvg;
-          ringSpeed = ramp.fromRing + (ramp.toRing - ramp.fromRing) * e1;
-          orbitSpeed = ramp.fromOrbit + (ramp.toOrbit - ramp.fromOrbit) * e1;
-          if (ramp.elapsed >= RAMP){
-            ringSpeed = ramp.toRing;
-            orbitSpeed = ramp.toOrbit;
-            ramp = null;
-          }
-        }
-        ringAngle = (ringAngle + rs * dt) % 360;
-        orbitAngle = (orbitAngle + os * dt) % 360;
-        apply();
-      }
-      var rafId = null, lastTs = null, visible = false;
-      function frame(ts){
-        if (!visible){ rafId = null; lastTs = null; return; }
-        if (lastTs === null) lastTs = ts;
-        var dt = Math.min(0.05, (ts - lastTs) / 1000);
-        lastTs = ts;
-        if (dt > 0) step(dt);
-        rafId = window.requestAnimationFrame(frame);
-      }
-      function start(){
-        if (!rafId){ lastTs = null; rafId = window.requestAnimationFrame(frame); }
-      }
-      if ("IntersectionObserver" in window){
-        new IntersectionObserver(function(entries){
-          visible = entries[0].isIntersecting;
-          if (visible) start();
-          else if (rafId){ window.cancelAnimationFrame(rafId); rafId = null; lastTs = null; }
-        }, { rootMargin: "120px 0px" }).observe(playStrip);
-      } else {
-        visible = true;
-        start();
-      }
-      document.addEventListener("visibilitychange", function(){
-        if (document.hidden) lastTs = null;
-      });
-      ringDrive = {
-        setTurbo: function(on){
-          ramp = {
-            fromRing: ringSpeed, toRing: on ? RING_TURBO : RING_NORMAL,
-            fromOrbit: orbitSpeed, toOrbit: on ? ORBIT_TURBO : ORBIT_NORMAL,
-            elapsed: 0
-          };
-        }
-      };
-    })();
-  }
+  /* v29-unslop: the ring driver is deleted with the ring spin.
+     The play ring + dashed orbit are static now (looping rotation
+     with no reason); turbo still changes the strip's colours, shows
+     the badge and fires a burst at the mascot. */
 
   /* status text swaps instantly for assistive tech, then fades in
      visually; a rapid second press replaces the fade, never stacks */
@@ -1000,10 +651,9 @@
   var btnRing = document.getElementById("btnRing");
   if (btnRing) btnRing.addEventListener("click", function(){
     turbo = !turbo;
-    /* scoped to this strip: ring + dashed orbit ease from 12s to 1.7s
-       per turn over ~0.8s (and back), turn pink, TURBO badge pops */
+    /* scoped to this strip: turn pink, TURBO badge shows, burst at
+       the mascot. (v29-unslop: the ring no longer spins.) */
     if (playStrip) playStrip.classList.toggle("turbo", turbo);
-    if (ringDrive) ringDrive.setTurbo(turbo);
     this.setAttribute("aria-pressed", turbo ? "true" : "false");
     this.textContent = turbo ? "Ring: chill" : "Ring: turbo";
     if (turbo && !reduceMotion && playStrip){
@@ -1012,12 +662,12 @@
         { transform:"scale(1)" },
         { transform:"scale(1.09) rotate(2deg)", offset:.45 },
         { transform:"scale(1)" }
-      ], { duration:480, easing:"cubic-bezier(.2,1.6,.3,1)" });
+      ], { duration:480, easing:"cubic-bezier(.22,1,.36,1)" });
       burstAtPlayMascot(14);
     }
     setStatus(turbo
-      ? (reduceMotion ? "Turbo ring ON — pink ring and badge, motion held for reduced motion." : "Turbo ring ON — watch the ring around Poppy spin fast.")
-      : "Ring back to chill speed. Slow and smooth.");
+      ? (reduceMotion ? "Turbo ON — pink ring and badge, motion held for reduced motion." : "Turbo ON — pink ring, badge and a burst at Poppy.")
+      : "Ring back to chill. Slow and smooth.");
   });
   var btnBounce = document.getElementById("btnBounce");
   if (btnBounce) btnBounce.addEventListener("click", function(){
@@ -1048,7 +698,7 @@
           never hidden at all.
        2. REVEAL — armed elements fade/rise as they cross into view,
           staggered by their order in the batch entering together
-          (70ms apart, capped at 350ms), so a piece entering alone
+          (50ms apart, capped at 250ms), so a piece entering alone
           starts at once instead of waiting out its section index.
      Armed pieces flung past the viewport, or restored into view from
      the back/forward cache, are shown immediately. Classes come off
@@ -1056,12 +706,14 @@
      and reveals still work minutes into the visit (no global timer).
      The big word is not in the list: its scroll-linked scale is its
      reveal, and an inline transform would fight the reveal's. The
-     sticky flavour preview reveals via its stage, so no transform
+     sticky colour preview reveals via its stage, so no transform
      ever sits on the sticky box itself. */
   if (!reduceMotion && "IntersectionObserver" in window){
     var revealEls = document.querySelectorAll(
-      ".meet .kicker,.meet h2.big,.meet .lede,.meet .fact-row,.meet-visual,.trait,.meet-equation," +
-      ".flavours .kicker,.flavours h2.big,.flavours .demo-lede,.preview-stage,.flav," +
+      ".red .kicker,.red-word,.red-sub,.red-note," +
+      ".meet .kicker,.meet h2.big,.meet .lede,.meet .fact-row,.meet-visual,.trait,.meet-equation,.legacy-mascot," +
+      ".service-card,.work-card,.process-step," +
+      ".brand-colours .kicker,.brand-colours h2.big,.brand-colours .colour-lede,.preview-stage,.colour," +
       ".play-ring-wrap,.play-copy,.play-controls," +
       ".why .kicker,.why h2.big,.why .lede,.why-card," +
       ".bigword p," +
@@ -1090,7 +742,7 @@
         var el = en.target;
         armed.delete(el);
         revealIo.unobserve(el);
-        var delay = Math.min(i, 5) * 70;
+        var delay = Math.min(i, 5) * 50;
         el.style.setProperty("--d", delay + "ms");
         el.classList.add("in");
         setTimeout(function(){
@@ -1135,7 +787,7 @@
 
   /* ---------- soft background music (WebAudio, no file) ----------
      v25: music starts ONLY from the Music (#soundBtn) button — there
-     is no first-tap autostart anywhere. Mascot tap / Skip / any other
+     is no first-tap autostart anywhere. Mascot tap / any other
      tap must never start it. The same toggle mutes music + pop
      sounds. Default off. */
   var soundBtn = document.getElementById("soundBtn");
@@ -1268,33 +920,43 @@
       else link.removeAttribute("aria-current");
     });
   }
-  /* v27: spy targets are derived from the nav links themselves
-     (href="#services" + data-nav="services" -> observe #services),
-     so a Structure-Agent rename to Services/Work/Process/About/
-     Contact needs no JS change. A link whose section is gone is
-     simply skipped — never an error. */
+  /* v28 comparison: ONE scrollspy observer over every section, nav
+     and nav-less alike. It remembers which sections currently cross
+     the middle band and activates the LOWEST one in document order —
+     so at a boundary the incoming section wins (ABOUT no longer
+     stays lit over Red/Services), and a nav-less section in the band
+     (Red, Brand colours, Play, Why, Bigword) clears the active link.
+     When nothing crosses the band (fast fling gap) the current link
+     is kept instead of flickering. */
   if ("IntersectionObserver" in window){
-    var spy = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if (en.isIntersecting) setActiveNav(en.target.getAttribute("data-spy"));
-      });
+    var spyOrder = ["top","red","about","services","work","process","brand-colours","play","why","bigword","contact"];
+    var spyState = {};
+    var spyAll = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ spyState[en.target.id] = en.isIntersecting; });
+      var activeKey = undefined;
+      for (var i = spyOrder.length - 1; i >= 0; i--){
+        if (!spyState[spyOrder[i]]) continue;
+        var link = document.querySelector('[data-nav][href="#' + spyOrder[i] + '"]');
+        activeKey = link ? link.getAttribute("data-nav") : null;
+        break;
+      }
+      if (activeKey === undefined) return; /* nothing in band: keep current */
+      setActiveNav(activeKey);
     }, { rootMargin: "-30% 0px -60% 0px" });
-    navLinks.forEach(function(link){
-      var href = link.getAttribute("href") || "";
-      if (href.charAt(0) !== "#") return;
-      var el = document.getElementById(href.slice(1));
-      if (el){ el.setAttribute("data-spy", link.getAttribute("data-nav")); spy.observe(el); }
+    spyOrder.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) spyAll.observe(el);
     });
   }
 
   /* ---------- pause off-screen CSS animations ----------
      Scopes carrying infinite animations (hero layers, marquee, meet
-     stickers/blob, flavour preview float, play mascot, footer mascot)
+     stickers/blob, colour preview float, play mascot, footer mascot)
      get .anim-off while off-screen, so unseen motion costs nothing.
      rootMargin resumes them just before they scroll back in. */
   if (!reduceMotion && "IntersectionObserver" in window){
     var animScopes = document.querySelectorAll(
-      ".hero,.marquee,.meet,.flavours,.play-strip,footer");
+      ".hero,.marquee,.red,.meet,.brand-colours,.play-strip,footer");
     var animIo = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         en.target.classList.toggle("anim-off", !en.isIntersecting);
@@ -1308,4 +970,19 @@
   if (btnTop) btnTop.addEventListener("click", function(){
     window.scrollTo({ top:0, behavior: reduceMotion ? "auto" : "smooth" });
   });
+
+  /* ---------- contact form (v28, front-end only) ----------
+     No endpoint, nothing is sent anywhere. Submit only reveals
+     the on-page confirmation below the form. The form goes live
+     once the agency confirms its email. */
+  var contactForm = document.getElementById("contactForm");
+  var contactConfirm = document.getElementById("contactConfirm");
+  if (contactForm && contactConfirm){
+    contactForm.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      contactConfirm.hidden = false;
+      contactConfirm.focus();
+      contactConfirm.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    });
+  }
 })();
